@@ -1,0 +1,15 @@
+[Unit]
+Description=Lab camera and BME680 dashboard
+After=network-online.target mediamtx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kissai
+WorkingDirectory=/home/kissai/lab-dashboard
+ExecStart=/usr/bin/python3 /home/kissai/lab-dashboard/server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
