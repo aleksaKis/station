@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.environ.get(
-    "BME_CSV", "/home/kissai/bme680-logger/data/readings.csv"
+    "BME_CSV", os.path.join(HERE, "data", "readings.csv")
 )
 WHEP_URL = os.environ.get("WHEP_URL", "http://127.0.0.1:8889/cam/whep")
 HOST = os.environ.get("DASH_HOST", "0.0.0.0")

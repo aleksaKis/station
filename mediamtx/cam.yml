@@ -1,0 +1,11 @@
+# Camera path for Station.
+# Merge this under the paths: key in /etc/mediamtx.yml.
+# The dashboard proxies http://127.0.0.1:8889/cam/whep.
+# If the picture is upside down, set rpiCameraHFlip and rpiCameraVFlip.
+paths:
+  cam:
+    source: rpiCamera
+    rpiCameraWidth: 1280
+    rpiCameraHeight: 720
+    rpiCameraFPS: 15
+    rpiCameraBitrate: 2000000

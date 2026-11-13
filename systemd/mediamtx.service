@@ -1,0 +1,11 @@
+[Unit]
+Description=MediaMTX Streamer
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/mediamtx /etc/mediamtx.yml
+Restart=always
+User=root
+
+[Install]
+WantedBy=multi-user.target
