@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Lab dashboard: camera stream plus a ranged view of BME680 readings."""
+"""Lab dashboard: camera, BME680 history, and host telemetry."""
 
 import csv
 import json
 import os
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
@@ -20,8 +22,20 @@ PORT = int(os.environ.get("DASH_PORT", "8090"))
 MAX_POINTS = 800
 LARGE_ROWS = 1500
 DEFAULT_HOURS = 24
+KEEP_IFACES = ("wlan0", "eth0", "tailscale0")
 
 HEADER = ["timestamp", "temperature_c", "humidity_pct", "pressure_hpa", "gas_ohms"]
+FAVICON = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' fill='#07090d'/>"
+    "<rect x='8' y='8' width='16' height='16' fill='none' stroke='#3ecbff' "
+    "stroke-width='1.6' transform='rotate(45 16 16)'/>"
+    "<rect x='13' y='13' width='6' height='6' fill='#ffb14a' "
+    "transform='rotate(45 16 16)'/></svg>"
+).encode()
+
+_sample_lock = threading.Lock()
+_prev_sample = None
 
 
 def parse_ts(value):
@@ -73,29 +87,31 @@ def iter_packed():
                 yield item
 
 
-def last_packed():
-    if not os.path.exists(CSV_PATH):
-        return None
+def tail_packed(count):
+    if count < 1 or not os.path.exists(CSV_PATH):
+        return []
     with open(CSV_PATH, "rb") as handle:
         handle.seek(0, os.SEEK_END)
         size = handle.tell()
-        handle.seek(max(0, size - 8192))
+        handle.seek(max(0, size - 16384))
         chunk = handle.read().decode(errors="replace")
     lines = [line for line in chunk.splitlines() if line.strip()]
-    if not lines:
-        return None
-    start = 1 if "," in lines[0] and not parse_ts(lines[0].split(",", 1)[0]) else 0
-    if lines and lines[0].startswith("timestamp"):
-        start = 1
-    for line in reversed(lines[start:]):
+    if size > 16384 and lines:
+        lines = lines[1:]
+    packed = []
+    for line in lines:
+        if line.startswith("timestamp"):
+            continue
         try:
             row = next(csv.DictReader([",".join(HEADER), line]))
         except StopIteration:
             continue
         item = pack(row)
         if item is not None:
-            return item
-    return None
+            packed.append(item)
+    if len(packed) > count:
+        return packed[-count:]
+    return packed
 
 
 def file_stats():
@@ -156,8 +172,166 @@ def readings_between(start, end):
     return rows
 
 
+def read_proc_cpus():
+    agg = None
+    cores = []
+    with open("/proc/stat") as handle:
+        for line in handle:
+            if not line.startswith("cpu"):
+                break
+            parts = [int(part) for part in line.split()[1:]]
+            idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
+            total = sum(parts)
+            if line.startswith("cpu "):
+                agg = (idle, total)
+            else:
+                cores.append((idle, total))
+    return agg, cores
+
+
+def read_net():
+    totals = {}
+    with open("/proc/net/dev") as handle:
+        lines = handle.readlines()[2:]
+    for line in lines:
+        if ":" not in line:
+            continue
+        name, data = line.split(":", 1)
+        cols = data.split()
+        if len(cols) < 9:
+            continue
+        totals[name.strip()] = (int(cols[0]), int(cols[8]))
+    return totals
+
+
+def delta_pct(prev, cur):
+    if not prev or not cur:
+        return None
+    delta_total = cur[1] - prev[1]
+    if delta_total <= 0:
+        return None
+    delta_idle = cur[0] - prev[0]
+    value = 100.0 * (delta_total - delta_idle) / delta_total
+    if value < 0:
+        value = 0.0
+    if value > 100:
+        value = 100.0
+    return round(value, 1)
+
+
+def read_mem():
+    info = {}
+    with open("/proc/meminfo") as handle:
+        for line in handle:
+            key, _, rest = line.partition(":")
+            parts = rest.split()
+            if parts:
+                info[key] = int(parts[0]) * 1024
+    total = info.get("MemTotal", 0)
+    avail = info.get("MemAvailable", info.get("MemFree", 0))
+    return total, max(0, total - avail)
+
+
+def read_disk():
+    stats = os.statvfs("/")
+    total = stats.f_frsize * stats.f_blocks
+    free = stats.f_frsize * stats.f_bfree
+    avail = stats.f_frsize * stats.f_bavail
+    used = total - free
+    denom = used + avail
+    pct = round(100.0 * used / denom, 1) if denom else 0.0
+    return total, used, pct
+
+
+def read_temp():
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp") as handle:
+            return round(int(handle.read().strip()) / 1000.0, 1)
+    except (OSError, ValueError):
+        return None
+
+
+def read_mhz():
+    try:
+        with open("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq") as handle:
+            return int(int(handle.read().strip()) / 1000)
+    except (OSError, ValueError):
+        return None
+
+
+def read_model():
+    try:
+        with open("/proc/device-tree/model", "rb") as handle:
+            return handle.read().decode(errors="replace").strip("\x00").strip()
+    except OSError:
+        return ""
+
+
+def iface_up(name):
+    try:
+        with open("/sys/class/net/%s/operstate" % name) as handle:
+            return handle.read().strip() != "down"
+    except OSError:
+        return False
+
+
+def take_sample():
+    return time.monotonic(), read_proc_cpus(), read_net()
+
+
+def host_payload():
+    global _prev_sample
+    with _sample_lock:
+        if _prev_sample is None:
+            _prev_sample = take_sample()
+            time.sleep(0.2)
+        now, cpu, nets = take_sample()
+        prev_now, prev_cpu, prev_nets = _prev_sample
+        _prev_sample = (now, cpu, nets)
+        dt = now - prev_now
+        cpu_pct = None
+        core_pcts = []
+        rates = {}
+        if dt >= 0.05:
+            cpu_pct = delta_pct(prev_cpu[0], cpu[0])
+            core_pcts = [delta_pct(prev, cur) for prev, cur in zip(prev_cpu[1], cpu[1])]
+            for name in KEEP_IFACES:
+                if name not in nets or name not in prev_nets or not iface_up(name):
+                    continue
+                rx, tx = nets[name]
+                prev_rx, prev_tx = prev_nets[name]
+                rates[name] = {
+                    "rx_bps": int(round(max(0, (rx - prev_rx) / dt))),
+                    "tx_bps": int(round(max(0, (tx - prev_tx) / dt))),
+                }
+        mem_total, mem_used = read_mem()
+        disk_total, disk_used, disk_pct = read_disk()
+        with open("/proc/loadavg") as handle:
+            load_parts = handle.read().split()
+        with open("/proc/uptime") as handle:
+            uptime_s = int(float(handle.read().split()[0]))
+        return {
+            "hostname": os.uname().nodename,
+            "model": read_model(),
+            "cores": os.cpu_count() or len(core_pcts),
+            "uptime_s": uptime_s,
+            "load": [round(float(part), 2) for part in load_parts[:3]],
+            "cpu_pct": cpu_pct,
+            "cpu_mhz": read_mhz(),
+            "cores_pct": core_pcts,
+            "mem_total": mem_total,
+            "mem_used": mem_used,
+            "disk_total": disk_total,
+            "disk_used": disk_used,
+            "disk_pct": disk_pct,
+            "temp_c": read_temp(),
+            "net": rates,
+            "time": datetime.now(timezone.utc).isoformat(),
+        }
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "lab-dashboard/1.0"
+    server_version = "lab-dashboard/2.0"
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args), flush=True)
@@ -180,6 +354,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -190,8 +365,26 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self.send_file(os.path.join(HERE, "index.html"), "text/html; charset=utf-8")
             return
+        if path in ("/favicon.ico", "/favicon.svg"):
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(FAVICON)))
+            self.end_headers()
+            self.wfile.write(FAVICON)
+            return
         if path == "/api/latest":
-            self.send_json({"latest": last_packed()})
+            tail = tail_packed(2)
+            self.send_json({
+                "latest": tail[-1] if tail else None,
+                "previous": tail[-2] if len(tail) > 1 else None,
+            })
+            return
+        if path == "/api/host":
+            try:
+                self.send_json(host_payload())
+            except (OSError, ValueError) as error:
+                self.send_json({"error": str(error)}, status=500)
             return
         if path == "/api/meta":
             stats = file_stats()
@@ -205,7 +398,9 @@ class Handler(BaseHTTPRequestHandler):
                 )
             stats["default_to"] = stats["last"]
             stats.pop("recent_from", None)
-            stats["latest"] = last_packed()
+            tail = tail_packed(2)
+            stats["latest"] = tail[-1] if tail else None
+            stats["previous"] = tail[-2] if len(tail) > 1 else None
             self.send_json(stats)
             return
         if path == "/api/readings":
