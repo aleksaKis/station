@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lab dashboard: camera, BME680 history, and host telemetry."""
+"""Station: camera, BME680 history, and host telemetry."""
 
 import csv
 import json
@@ -331,7 +331,7 @@ def host_payload():
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "lab-dashboard/2.0"
+    server_version = "station/2.0"
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args), flush=True)
@@ -465,7 +465,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     os.chdir(HERE)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print("lab dashboard on %s:%s" % (HOST, PORT), flush=True)
+    print("station on %s:%s" % (HOST, PORT), flush=True)
     server.serve_forever()
 
 

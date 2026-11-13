@@ -1,13 +1,13 @@
 [Unit]
-Description=Lab camera and BME680 dashboard
+Description=Station camera and BME680 dashboard
 After=network-online.target mediamtx.service
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=kissai
-WorkingDirectory=/home/kissai/lab-dashboard
-ExecStart=/usr/bin/python3 /home/kissai/lab-dashboard/server.py
+WorkingDirectory=/home/kissai/station
+ExecStart=/usr/bin/python3 /home/kissai/station/server.py
 Restart=on-failure
 RestartSec=2
 
