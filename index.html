@@ -78,7 +78,7 @@
     z-index: 1;
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto auto auto minmax(260px, 1fr);
+    grid-template-rows: auto auto minmax(300px, 1fr);
     gap: 10px;
     padding: 12px 14px 14px;
   }
@@ -173,10 +173,19 @@
     font-size: 12px;
   }
   .stage {
-    height: min(42vh, 480px);
     min-height: 0;
     display: grid;
-    grid-template-columns: auto minmax(440px, 1fr);
+    grid-template-columns: minmax(420px, 0.92fr) minmax(0, 1.15fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  .side {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
   }
   .panel {
@@ -197,10 +206,11 @@
     background: linear-gradient(90deg, transparent, rgba(62, 203, 255, 0.7), transparent);
   }
   .video-panel {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
     height: 100%;
-    width: auto;
-    aspect-ratio: 16 / 9;
-    justify-self: start;
+    align-self: stretch;
     min-height: 0;
     overflow: hidden;
     background: #05070a;
@@ -302,21 +312,22 @@
   }
   .cam-fallback p { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
   .gauges {
-    height: 100%;
+    flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 8px;
   }
   .gauge {
     min-height: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     gap: 4px;
-    padding: 10px 12px 8px;
+    padding: 6px 12px 7px 14px;
     cursor: pointer;
-    border-left: 2px solid var(--c);
+    border-left: 3px solid var(--c);
     animation: enter 0.55s ease both;
   }
   .gauge:nth-child(2) { animation-delay: 0.05s; }
@@ -349,15 +360,8 @@
   .idx { font-style: normal; margin-right: 6px; color: rgba(139, 155, 176, 0.7); }
   .delta { letter-spacing: 0; color: var(--c); font-family: "IBM Plex Mono", monospace; font-weight: 500; }
   .delta.flat { color: var(--dim); }
-  .gauge-main {
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
   .gauge-value {
-    font-size: clamp(30px, 2.4vw, 44px);
+    font-size: clamp(22px, 1.7vw, 30px);
     font-weight: 500;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -371,7 +375,7 @@
     color: var(--muted);
   }
   .sub {
-    margin: 6px 0 0;
+    margin: 0;
     color: var(--dim);
     font-size: 10px;
     letter-spacing: 0.02em;
@@ -379,24 +383,36 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .dial { width: 96px; height: 96px; flex: none; }
-  .dial circle { fill: none; stroke-width: 5; stroke-linecap: round; }
-  .dial-track { stroke: rgba(255, 255, 255, 0.08); }
-  .dial-value { transition: stroke-dashoffset 0.8s cubic-bezier(.16, 1, .3, 1); }
-  .spark { width: 100%; height: 28px; color: var(--c); }
-  .spark polygon { fill: currentColor; opacity: 0.16; }
-  .spark polyline {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    vector-effect: non-scaling-stroke;
+  .tape {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .tape i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 35%, transparent), var(--c));
+    box-shadow: 0 0 12px var(--c);
+    transition: width 0.7s cubic-bezier(.16, 1, .3, 1);
+  }
+  .tape-ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.08em;
   }
   .bus {
+    flex: none;
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr 0.85fr 1.25fr;
+    grid-template-columns: 1fr 1fr;
   }
-  .bus-item { min-width: 0; padding: 10px 14px 12px; }
-  .bus-item + .bus-item { box-shadow: inset 1px 0 0 var(--line); }
+  .bus-item { min-width: 0; padding: 7px 10px 8px; }
+  .bus-item:nth-child(n + 3) { box-shadow: inset 0 1px 0 var(--line); }
+  .bus-item:nth-child(even) { box-shadow: inset 1px 0 0 var(--line); }
+  .bus-item:nth-child(4) { box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
+  .bus-item:nth-child(5) { grid-column: 1 / -1; box-shadow: inset 0 1px 0 var(--line); }
   .bus-k {
     display: flex;
     justify-content: space-between;
@@ -411,13 +427,13 @@
   .bus-k b {
     color: var(--text);
     font-family: "IBM Plex Mono", monospace;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 500;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
   .bar {
-    margin-top: 8px;
+    margin-top: 5px;
     height: 4px;
     background: rgba(255, 255, 255, 0.06);
     overflow: hidden;
@@ -440,8 +456,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .bus-item small { display: block; margin-top: 6px; }
-  .cpu-foot { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
+  .bus-item small { display: block; margin-top: 4px; }
+  .cpu-foot { display: flex; align-items: flex-end; gap: 8px; margin-top: 4px; }
   .cpu-foot small { margin-top: 0; flex: 1; }
   .cores { display: flex; align-items: flex-end; gap: 3px; width: 46px; height: 14px; flex: none; }
   .cores i {
@@ -553,10 +569,10 @@
   @media (max-width: 1180px), (max-height: 820px) {
     body { height: auto; overflow: auto; }
     .app { height: auto; }
-    .stage { height: auto; grid-template-columns: 1fr; }
-    .video-panel, .gauges { height: auto; width: 100%; }
-    .video-panel { min-height: 0; aspect-ratio: 16 / 9; }
-    .gauges { min-height: 340px; }
+    .stage { grid-template-columns: 1fr; }
+    .video-panel { grid-column: 1; grid-row: 1; width: 100%; height: auto; aspect-ratio: 16 / 9; align-self: start; }
+    .side { grid-column: 1; grid-row: 2; }
+    .gauges { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
     .chart-panel { display: block; }
     .chart-wrap { height: 380px; }
     .bus { grid-template-columns: 1fr 1fr; }
@@ -633,79 +649,34 @@
       </div>
     </section>
 
+    <div class="side">
     <div class="gauges" id="gauges">
-      <article class="panel gauge" data-key="temperature_c" style="--c:#ffb14a" title="Ambient temperature. Click to solo this trace.">
+      <article class="panel gauge" data-key="temperature_c" style="--c:#ffb14a" title="Ambient temperature on a fixed 0–50 °C scale. Click to solo this trace.">
         <header><span><em class="idx">01</em>TEMP</span><b class="delta flat" id="delta-temperature_c">—</b></header>
-        <div class="gauge-main">
-          <div>
-            <div class="gauge-value"><span id="val-temperature_c">–</span><em>°C</em></div>
-            <p class="sub" id="sub-temperature_c">MIN –  AVG –  MAX –</p>
-          </div>
-          <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="dial-track" cx="50" cy="50" r="38" transform="rotate(135 50 50)"></circle>
-            <circle class="dial-value" id="arc-temperature_c" cx="50" cy="50" r="38" stroke="#ffb14a" transform="rotate(135 50 50)"></circle>
-          </svg>
-        </div>
-        <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-          <polygon id="area-temperature_c"></polygon>
-          <polyline id="line-temperature_c"></polyline>
-        </svg>
+        <div class="gauge-value"><span id="val-temperature_c">–</span><em>°C</em></div>
+        <div class="tape" aria-hidden="true"><i id="tape-temperature_c"></i></div>
+        <div class="tape-ends"><span>0</span><span id="sub-temperature_c">MIN –</span><span>50</span></div>
       </article>
-      <article class="panel gauge" data-key="humidity_pct" style="--c:#3ecbff" title="Relative humidity. Click to solo this trace.">
+      <article class="panel gauge" data-key="humidity_pct" style="--c:#3ecbff" title="Relative humidity on a fixed 0–100% scale. Click to solo this trace.">
         <header><span><em class="idx">02</em>HUMIDITY</span><b class="delta flat" id="delta-humidity_pct">—</b></header>
-        <div class="gauge-main">
-          <div>
-            <div class="gauge-value"><span id="val-humidity_pct">–</span><em>%</em></div>
-            <p class="sub" id="sub-humidity_pct">MIN –  AVG –  MAX –</p>
-          </div>
-          <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="dial-track" cx="50" cy="50" r="38" transform="rotate(135 50 50)"></circle>
-            <circle class="dial-value" id="arc-humidity_pct" cx="50" cy="50" r="38" stroke="#3ecbff" transform="rotate(135 50 50)"></circle>
-          </svg>
-        </div>
-        <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-          <polygon id="area-humidity_pct"></polygon>
-          <polyline id="line-humidity_pct"></polyline>
-        </svg>
+        <div class="gauge-value"><span id="val-humidity_pct">–</span><em>%</em></div>
+        <div class="tape" aria-hidden="true"><i id="tape-humidity_pct"></i></div>
+        <div class="tape-ends"><span>0</span><span id="sub-humidity_pct">MIN –</span><span>100</span></div>
       </article>
-      <article class="panel gauge" data-key="pressure_hpa" style="--c:#3ee0b0" title="Barometric pressure. Click to solo this trace.">
+      <article class="panel gauge" data-key="pressure_hpa" style="--c:#3ee0b0" title="Barometric pressure on a fixed 950–1050 hPa scale. Click to solo this trace.">
         <header><span><em class="idx">03</em>PRESSURE</span><b class="delta flat" id="delta-pressure_hpa">—</b></header>
-        <div class="gauge-main">
-          <div>
-            <div class="gauge-value"><span id="val-pressure_hpa">–</span><em>hPa</em></div>
-            <p class="sub" id="sub-pressure_hpa">MIN –  AVG –  MAX –</p>
-          </div>
-          <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="dial-track" cx="50" cy="50" r="38" transform="rotate(135 50 50)"></circle>
-            <circle class="dial-value" id="arc-pressure_hpa" cx="50" cy="50" r="38" stroke="#3ee0b0" transform="rotate(135 50 50)"></circle>
-          </svg>
-        </div>
-        <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-          <polygon id="area-pressure_hpa"></polygon>
-          <polyline id="line-pressure_hpa"></polyline>
-        </svg>
+        <div class="gauge-value"><span id="val-pressure_hpa">–</span><em>hPa</em></div>
+        <div class="tape" aria-hidden="true"><i id="tape-pressure_hpa"></i></div>
+        <div class="tape-ends"><span>950</span><span id="sub-pressure_hpa">MIN –</span><span>1050</span></div>
       </article>
-      <article class="panel gauge" data-key="gas_ohms" style="--c:#c9a6ff" title="Metal-oxide gas resistance. Not a calibrated air-quality index. Click to solo this trace.">
+      <article class="panel gauge" data-key="gas_ohms" style="--c:#c9a6ff" title="Gas resistance on a fixed 0–200 kΩ scale. Not a calibrated air-quality index. Click to solo this trace.">
         <header><span><em class="idx">04</em>GAS</span><b class="delta flat" id="delta-gas_ohms">—</b></header>
-        <div class="gauge-main">
-          <div>
-            <div class="gauge-value"><span id="val-gas_ohms">–</span><em>kΩ</em></div>
-            <p class="sub" id="sub-gas_ohms">MIN –  AVG –  MAX –</p>
-          </div>
-          <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="dial-track" cx="50" cy="50" r="38" transform="rotate(135 50 50)"></circle>
-            <circle class="dial-value" id="arc-gas_ohms" cx="50" cy="50" r="38" stroke="#c9a6ff" transform="rotate(135 50 50)"></circle>
-          </svg>
-        </div>
-        <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-          <polygon id="area-gas_ohms"></polygon>
-          <polyline id="line-gas_ohms"></polyline>
-        </svg>
+        <div class="gauge-value"><span id="val-gas_ohms">–</span><em>kΩ</em></div>
+        <div class="tape" aria-hidden="true"><i id="tape-gas_ohms"></i></div>
+        <div class="tape-ends"><span>0</span><span id="sub-gas_ohms">MIN –</span><span>200</span></div>
       </article>
     </div>
-  </main>
-
-  <section class="panel bus" aria-label="Host telemetry">
+    <section class="panel bus" aria-label="Host telemetry">
     <div class="bus-item" id="bus-cpu">
       <div class="bus-k"><span>CPU</span><b>–</b></div>
       <div class="bar"><i></i></div>
@@ -731,6 +702,8 @@
       <div id="net-rows"></div>
     </div>
   </section>
+    </div>
+  </main>
 
   <section class="panel chart-panel" aria-label="Sensor history">
     <div class="toolbar">
@@ -763,15 +736,12 @@
 <noscript>This dashboard needs JavaScript for the camera, charts, and live metrics.</noscript>
 <script>
 const METRICS = [
-  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ffb14a", gmin: 10, gmax: 40, minSpan: 2.5 },
-  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#3ecbff", gmin: 0, gmax: 100, minSpan: 10 },
-  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#3ee0b0", gmin: 980, gmax: 1040, minSpan: 12 },
-  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#c9a6ff", gmin: 10000, gmax: 500000, log: true, minSpan: 20000 }
+  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ffb14a", scaleMin: 0, scaleMax: 50 },
+  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#3ecbff", scaleMin: 0, scaleMax: 100 },
+  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#3ee0b0", scaleMin: 950, scaleMax: 1050 },
+  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#c9a6ff", scaleMin: 0, scaleMax: 200000 }
 ];
 const IFACE = { wlan0: "WI-FI", eth0: "ETH", tailscale0: "TAILSCALE" };
-const R = 38;
-const CIRC = 2 * Math.PI * R;
-const ARC = CIRC * 0.75;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const enabled = new Set(METRICS.map((spec) => spec.key));
 const tweens = new Map();
@@ -924,37 +894,19 @@ function tweenText(el, value, format) {
 
 function gaugePct(spec, value) {
   if (value == null || Number.isNaN(Number(value))) return 0;
-  let min = spec.gmin;
-  let max = spec.gmax;
-  if (spec.log) {
-    if (value <= 0) return 0;
-    if (value < min) min = value;
-    if (value > max) max = value;
-    const a = Math.log(min);
-    const b = Math.log(max);
-    if (b === a) return 0.5;
-    return Math.max(0, Math.min(1, (Math.log(value) - a) / (b - a)));
-  }
-  if (value < min) min = value;
-  if (value > max) max = value;
-  if (max === min) return 0.5;
-  return Math.max(0, Math.min(1, (value - min) / (max - min)));
+  const span = spec.scaleMax - spec.scaleMin;
+  if (!span) return 0;
+  return Math.max(0, Math.min(1, (Number(value) - spec.scaleMin) / span));
 }
 
-function sparkPoints(key) {
-  const vals = [];
-  for (const row of readings) if (row[key] != null) vals.push(row[key]);
-  const slice = vals.length > 90 ? vals.slice(-90) : vals;
-  if (slice.length < 2) return { line: "", area: "" };
-  let min = Math.min.apply(null, slice);
-  let max = Math.max.apply(null, slice);
-  if (min === max) { min -= 1; max += 1; }
-  const line = slice.map((value, index) => {
-    const x = (index / (slice.length - 1)) * 100;
-    const y = 2 + (1 - (value - min) / (max - min)) * 22;
-    return x.toFixed(2) + "," + y.toFixed(2);
-  }).join(" ");
-  return { line, area: "0,28 " + line + " 100,28" };
+function axisValue(spec, value) {
+  const scaled = spec.div ? value / spec.div : value;
+  if (Math.abs(scaled - Math.round(scaled)) < 0.05) return String(Math.round(scaled));
+  return scaled.toFixed(spec.digits);
+}
+
+function scaleText(spec) {
+  return axisValue(spec, spec.scaleMin) + "–" + axisValue(spec, spec.scaleMax) + " " + spec.unit;
 }
 
 function renderGauges() {
@@ -982,12 +934,9 @@ function renderGauges() {
         deltaEl.classList.remove("flat");
       }
     }
-    const arc = document.getElementById("arc-" + spec.key);
-    const next = String(ARC * (1 - gaugePct(spec, value)));
-    requestAnimationFrame(() => { arc.style.strokeDashoffset = next; });
-    const spark = sparkPoints(spec.key);
-    document.getElementById("line-" + spec.key).setAttribute("points", spark.line);
-    document.getElementById("area-" + spec.key).setAttribute("points", spark.area);
+    const tape = document.getElementById("tape-" + spec.key);
+    const next = (gaugePct(spec, value) * 100) + "%";
+    requestAnimationFrame(() => { tape.style.width = next; });
     const ext = extent(spec.key);
     document.getElementById("sub-" + spec.key).textContent = ext
       ? "MIN " + formatValue(spec, ext.min) + "  AVG " + formatValue(spec, ext.avg) + "  MAX " + formatValue(spec, ext.max)
@@ -1030,7 +979,9 @@ function renderNote() {
     const sec = Math.round((new Date(latest.t) - new Date(previous.t)) / 1000);
     if (sec > 0 && sec < 3600) bits.push(sec + "s cadence");
   }
-  if (activeSpecs().length > 1) bits.push("each trace scaled to its own range");
+  const shownSpecs = activeSpecs();
+  if (shownSpecs.length === 1) bits.push("scale " + scaleText(shownSpecs[0]));
+  else if (shownSpecs.length) bits.push("each trace on its fixed scale");
   document.getElementById("chart-note").textContent = bits.join("  ·  ");
 }
 
@@ -1088,7 +1039,7 @@ function paint() {
 function drawPlot(w, h) {
   const specs = activeSpecs();
   const multi = specs.length > 1;
-  const pad = { l: multi ? 14 : 64, r: multi ? 64 : 16, t: 16, b: 28 };
+  const pad = { l: multi ? 40 : 58, r: multi ? 64 : 16, t: 16, b: 28 };
   layout = null;
   ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
   if (!readings.length || !specs.length) {
@@ -1106,27 +1057,11 @@ function drawPlot(w, h) {
   const y0 = pad.t;
   const y1 = h - pad.b;
   const xAt = (t) => (t1 === t0 ? (x0 + x1) / 2 : x0 + ((t - t0) / (t1 - t0)) * (x1 - x0));
-  const extents = {};
-  specs.forEach((spec) => { extents[spec.key] = extent(spec.key); });
-  function scaleOf(spec, ext) {
-    let min = ext.min;
-    let max = ext.max;
-    const span = max - min;
-    const minSpan = spec.minSpan || 0;
-    if (span < minSpan) {
-      const mid = (min + max) / 2;
-      min = mid - minSpan / 2;
-      max = mid + minSpan / 2;
-    }
-    if (min === max) { min -= 1; max += 1; }
-    const gutter = (max - min) * 0.1;
-    return { min: min - gutter, max: max + gutter };
-  }
   function yOf(spec, value) {
-    const ext = extents[spec.key];
-    if (!ext) return y1;
-    const scale = scaleOf(spec, ext);
-    return y1 - ((value - scale.min) / (scale.max - scale.min)) * (y1 - y0);
+    const span = spec.scaleMax - spec.scaleMin;
+    if (!span) return y1;
+    const t = Math.max(0, Math.min(1, (value - spec.scaleMin) / span));
+    return y1 - t * (y1 - y0);
   }
   layout = { x0, x1, y0, y1, t0, t1, xAt };
   ctx.lineWidth = 1;
@@ -1136,10 +1071,8 @@ function drawPlot(w, h) {
   ctx.textBaseline = "middle";
   if (!multi) {
     const spec = specs[0];
-    const ext = extents[spec.key];
-    const scaled = ext ? scaleOf(spec, ext) : { min: 0, max: 1 };
-    let min = scaled.min;
-    let max = scaled.max;
+    const min = spec.scaleMin;
+    const max = spec.scaleMax;
     for (let i = 0; i <= 4; i++) {
       const value = max - ((max - min) * i) / 4;
       const y = y1 - ((value - min) / (max - min)) * (y1 - y0);
@@ -1147,7 +1080,7 @@ function drawPlot(w, h) {
       ctx.moveTo(x0, y);
       ctx.lineTo(x1, y);
       ctx.stroke();
-      ctx.fillText(formatValue(spec, value), x0 - 8, y);
+      ctx.fillText(axisValue(spec, value), x0 - 8, y);
     }
   } else {
     for (let i = 0; i <= 4; i++) {
@@ -1156,6 +1089,7 @@ function drawPlot(w, h) {
       ctx.moveTo(x0, y);
       ctx.lineTo(x1, y);
       ctx.stroke();
+      ctx.fillText(String(100 - i * 25), x0 - 8, y);
     }
   }
   ctx.strokeStyle = "rgba(140, 180, 210, 0.32)";
@@ -1168,7 +1102,6 @@ function drawPlot(w, h) {
   const cutoff = t0 + (t1 - t0) * progress;
   const labels = [];
   specs.forEach((spec) => {
-    if (!extents[spec.key]) return;
     const gapMs = 3 * 3600 * 1000;
     const segments = [];
     let current = [];
@@ -1533,13 +1466,6 @@ async function startVideo() {
     failCam(error.message || "Camera offline");
   }
 }
-
-document.querySelectorAll(".dial-track, .dial-value").forEach((el) => {
-  el.setAttribute("stroke-dasharray", ARC + " " + CIRC);
-});
-document.querySelectorAll(".dial-value").forEach((el) => {
-  el.style.strokeDashoffset = String(ARC);
-});
 
 document.getElementById("chips").addEventListener("click", (event) => {
   const btn = event.target.closest("button");
