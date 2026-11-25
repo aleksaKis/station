@@ -1,6 +1,6 @@
 [Unit]
 Description=Station camera and BME680 dashboard
-After=network-online.target mediamtx.service bme680-logger.service
+After=network-online.target mediamtx.service
 Wants=network-online.target
 
 [Service]

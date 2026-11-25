@@ -3,529 +3,456 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#d7dbd4">
 <title>Station</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090d'/%3E%3Crect x='8' y='8' width='16' height='16' fill='none' stroke='%233ecbff' stroke-width='1.6' transform='rotate(45 16 16)'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb14a' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e100e'/%3E%3Crect width='32' height='14' fill='%23d7dbd4'/%3E%3Crect x='4' y='20' width='10' height='3' fill='%23dff25a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #07090d;
-    --text: #e7eef8;
-    --muted: #8b9bb0;
-    --dim: #66788c;
-    --line: rgba(148, 188, 220, 0.16);
-    --line-strong: rgba(148, 188, 220, 0.34);
-    --cyan: #3ecbff;
-    --amber: #ffb14a;
-    --mint: #3ee0b0;
-    --violet: #c9a6ff;
-    --rose: #ff5d73;
+    --paper: #d7dbd4;
+    --paper-ink: #141612;
+    --paper-muted: #3c433c;
+    --paper-dim: #5a6158;
+    --paper-line: #b4bab2;
+    --paper-hover: #cdd2cb;
+    --tick: #9ea59a;
+    --bg: #0e100e;
+    --ink: #eef0ea;
+    --muted: #a7ada3;
+    --dim: #7c8378;
+    --line: #2a2e2a;
+    --line-strong: #414841;
+    --acid: #dff25a;
+    --heat: #ff4d1a;
+    --solo: #141612;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
     margin: 0;
-    height: 100dvh;
-    overflow: hidden;
-    color: var(--text);
-    font: 14px/1.4 "IBM Plex Mono", ui-monospace, monospace;
-    background:
-      radial-gradient(1000px 480px at 100% -10%, rgba(62, 203, 255, 0.09), transparent 52%),
-      radial-gradient(820px 420px at -10% 110%, rgba(255, 177, 74, 0.06), transparent 48%),
-      var(--bg);
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.35 "Instrument Sans", "Segoe UI", sans-serif;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(120, 170, 210, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(120, 170, 210, 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse at 50% 35%, #000 15%, transparent 76%);
-    animation: drift 90s linear infinite;
-  }
-  @keyframes drift { to { background-position: 0 48px, 48px 0; } }
-  ::selection { background: rgba(62, 203, 255, 0.28); }
-  :focus-visible { outline: 1px solid var(--cyan); outline-offset: 2px; }
-  button, input { font: inherit; color: inherit; }
-  button {
-    font-family: Oxanium, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    cursor: pointer;
-  }
-  button:hover { color: var(--text); border-color: var(--line-strong); }
-  button.on {
-    color: var(--c, var(--cyan));
-    border-color: color-mix(in srgb, var(--c, var(--cyan)) 75%, transparent);
-    background: color-mix(in srgb, var(--c, var(--cyan)) 14%, transparent);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--c, var(--cyan)) 18%, transparent);
-  }
+  h1, p { margin: 0; }
+  button, input { font: inherit; color: inherit; border-radius: 0; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  ::selection { background: #141612; color: var(--paper); }
+  .screen ::selection { background: var(--acid); color: #141612; }
+  :focus-visible { outline: 2px solid #141612; outline-offset: 2px; }
+  .screen :focus-visible { outline-color: var(--acid); }
+  noscript { display: block; padding: 24px; }
+
   .app {
-    position: relative;
-    z-index: 1;
+    height: 100vh;
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto auto minmax(300px, 1fr);
-    gap: 10px;
-    padding: 12px 14px 14px;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: auto;
   }
-  header {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+
+  .face {
+    background: var(--paper);
+    color: var(--paper-ink);
+    color-scheme: light;
+  }
+
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    column-gap: 16px;
-    row-gap: 0;
-    min-width: 0;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--paper-line);
   }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .mark {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    flex: none;
-    border: 1px solid rgba(62, 203, 255, 0.6);
-    transform: rotate(45deg);
-    box-shadow: 0 0 18px rgba(62, 203, 255, 0.18);
-  }
-  .mark span {
-    width: 8px;
-    height: 8px;
-    background: var(--cyan);
-    box-shadow: 0 0 12px var(--cyan);
-  }
-  .eyebrow {
-    margin: 0;
-    color: var(--muted);
-    font-family: Oxanium, sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
+  .brand { display: flex; min-width: 0; padding: 12px 18px; }
+  .now { display: flex; align-items: center; min-width: 0; padding-right: 18px; }
+  .brand > div { min-width: 0; }
   h1 {
-    margin: 1px 0 0;
-    font-family: Oxanium, sans-serif;
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: -0.045em;
     line-height: 1;
   }
-  .lamps { display: flex; gap: 16px; justify-content: center; }
+  .subline {
+    min-height: 1.2em;
+    margin-top: 3px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lamps { display: flex; gap: 16px; padding: 12px 0; }
   .lamps span {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: var(--dim);
-    font-family: Oxanium, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-  }
-  .lamps i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #3a4654;
-  }
-  .lamps .ok { color: var(--text); }
-  .lamps .ok i { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
-  .lamps .warn { color: #ffd7a1; }
-  .lamps .warn i { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  .lamps .bad { color: #ffc1cb; }
-  .lamps .bad i { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
-  #lamp-cam.ok i { animation: pulse 1.4s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: 0.35; } }
-  .clock { justify-self: end; text-align: right; }
-  .clock strong {
-    display: block;
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
-  }
-  .clock span, #uptime, #skew {
-    color: var(--muted);
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
     letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
   }
-  #skew { color: var(--amber); margin-left: 8px; }
+  .lamps i { width: 8px; height: 8px; background: #c5cbc2; flex: none; }
+  .lamps .ok { color: var(--paper-ink); }
+  .lamps .ok i { background: #0f7a45; }
+  .lamps .warn { color: #8a4b00; }
+  .lamps .warn i { background: #e07a00; }
+  .lamps .bad { color: #8f1d14; }
+  .lamps .bad i { background: #d92b1f; }
+  .clock {
+    text-align: right;
+    margin-left: 18px;
+    padding: 12px 0 12px 18px;
+    border-left: 1px solid var(--paper-line);
+  }
+  .clock strong {
+    display: block;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .clock-meta {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+  }
+  #skew { color: #9f2a16; }
   .banner {
-    grid-column: 1 / -1;
-    margin-top: 8px;
-    padding: 8px 12px;
-    border: 1px solid rgba(255, 177, 74, 0.45);
-    background: rgba(255, 177, 74, 0.08);
-    color: #ffd7a1;
+    flex: 1 0 100%;
+    padding: 9px 18px;
+    background: #9f2a16;
+    color: #fff4ee;
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 12px;
+    line-height: 1.45;
   }
-  .stage {
-    min-height: 0;
+
+  .cluster {
     display: grid;
-    grid-template-columns: minmax(420px, 0.92fr) minmax(0, 1.15fr);
-    gap: 10px;
-    align-items: stretch;
-  }
-  .side {
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .panel {
-    position: relative;
-    background: linear-gradient(180deg, rgba(16, 22, 30, 0.94), rgba(8, 11, 16, 0.94));
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .panel::before {
-    content: "";
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 0;
-    height: 1px;
-    z-index: 4;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(62, 203, 255, 0.7), transparent);
-  }
-  .video-panel {
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-    height: 100%;
-    align-self: stretch;
-    min-height: 0;
-    overflow: hidden;
-    background: #05070a;
-  }
-  video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: #05070a;
-  }
-  .scan {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 22%;
-    top: -22%;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(180deg, transparent, rgba(62, 203, 255, 0.1), transparent);
-    animation: scan 6.8s linear infinite;
-  }
-  @keyframes scan { to { top: 108%; } }
-  .vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
-  }
-  .brackets i {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    z-index: 4;
-    border: 1.5px solid rgba(62, 203, 255, 0.9);
-    pointer-events: none;
-  }
-  .brackets i:nth-child(1) { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
-  .brackets i:nth-child(2) { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
-  .brackets i:nth-child(3) { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
-  .brackets i:nth-child(4) { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
-  .hud-top, .hud-bottom {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    z-index: 4;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    pointer-events: none;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: #d5e8ff;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
-  }
-  .hud-top { top: 14px; }
-  .hud-bottom { bottom: 14px; }
-  .hud-top button, .cam-fallback button { pointer-events: auto; }
-  .hud-actions { display: flex; gap: 6px; }
-  .hud-top button, .cam-fallback button {
-    background: rgba(0, 0, 0, 0.5);
-    border-color: rgba(180, 210, 240, 0.35);
-    color: #e7eef8;
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-  .rec { display: inline-flex; align-items: center; gap: 6px; color: rgba(255, 143, 160, 0.45); }
-  .rec i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ff5d73;
-    box-shadow: none;
-  }
-  .rec.on { color: #ff8fa0; }
-  .rec.on i { box-shadow: 0 0 8px #ff5d73; animation: blink 1.2s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0.2; } }
-  .cam-fallback {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 8px;
-    background:
-      linear-gradient(180deg, rgba(5, 8, 12, 0.2), rgba(5, 8, 12, 0.55)),
-      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(62, 203, 255, 0.03) 3px, rgba(62, 203, 255, 0.03) 4px);
-    text-align: center;
-  }
-  .nosig {
-    font-family: Oxanium, sans-serif;
-    font-weight: 700;
-    letter-spacing: 0.28em;
-    font-size: 22px;
-  }
-  .cam-fallback p { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
-  .gauges {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .gauge {
-    min-height: 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 6px 12px 7px 14px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 18px 12px;
+    border-right: 1px solid var(--paper-line);
+    box-shadow: inset 0 4px 0 var(--c);
     cursor: pointer;
-    border-left: 3px solid var(--c);
-    animation: enter 0.55s ease both;
+    transition: background 0.15s linear;
   }
-  .gauge:nth-child(2) { animation-delay: 0.05s; }
-  .gauge:nth-child(3) { animation-delay: 0.1s; }
-  .gauge:nth-child(4) { animation-delay: 0.15s; }
-  .video-panel { animation: enter 0.55s ease both; }
-  .bus { animation: enter 0.55s 0.12s ease both; }
-  .chart-panel { animation: enter 0.6s 0.18s ease both; }
-  @keyframes enter {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
-  .gauge.is-solo {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 0 0 1px var(--c),
-      0 0 24px color-mix(in srgb, var(--c) 28%, transparent);
-  }
+  .gauge:last-child { border-right: 0; }
+  .gauge:hover { background: var(--paper-hover); }
   .gauge header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    color: var(--dim);
-    font-family: Oxanium, sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
   }
-  .idx { font-style: normal; margin-right: 6px; color: rgba(139, 155, 176, 0.7); }
-  .delta { letter-spacing: 0; color: var(--c); font-family: "IBM Plex Mono", monospace; font-weight: 500; }
-  .delta.flat { color: var(--dim); }
+  .k {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+  }
+  .idx { font-style: normal; margin-right: 6px; color: var(--paper-dim); }
+  .delta {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--paper-ink);
+  }
+  .delta.flat { color: var(--paper-dim); }
   .gauge-value {
-    font-size: clamp(22px, 1.7vw, 30px);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
     font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    font-size: clamp(40px, 4.4vw, 60px);
+    letter-spacing: -0.05em;
+    line-height: 0.9;
     font-variant-numeric: tabular-nums;
   }
   .gauge-value em {
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-style: normal;
-    margin-left: 4px;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0;
-    color: var(--muted);
+    color: var(--paper-muted);
   }
-  .sub {
-    margin: 0;
-    color: var(--dim);
-    font-size: 10px;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .gauge-value .delta { margin-left: auto; font-size: 13px; }
   .tape {
-    height: 7px;
-    background: rgba(255, 255, 255, 0.07);
-    overflow: hidden;
+    position: relative;
+    height: 16px;
+    background-image: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10px);
+    background-size: 100% 10px;
+    background-repeat: repeat-x;
+    background-position: left bottom;
+  }
+  .tape::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--tick);
   }
   .tape i {
-    display: block;
-    height: 100%;
+    position: absolute;
+    top: 0;
+    bottom: 0;
     width: 0;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 35%, transparent), var(--c));
-    box-shadow: 0 0 12px var(--c);
-    transition: width 0.7s cubic-bezier(.16, 1, .3, 1);
+    background: linear-gradient(90deg, transparent calc(100% - 3px), var(--c) calc(100% - 3px));
+    transition: width 0.65s cubic-bezier(.16, 1, .3, 1);
   }
   .tape-ends {
     display: flex;
     justify-content: space-between;
-    color: var(--dim);
+    gap: 8px;
+    margin-top: 5px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 10px;
-    letter-spacing: 0.08em;
+    color: var(--paper-dim);
   }
-  .bus {
-    flex: none;
+  .tape-ends span:nth-child(2) { color: var(--paper-muted); }
+  .tape-ends span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .gauge.is-solo {
+    background: var(--solo);
+    color: var(--ink);
+  }
+  .gauge.is-solo:hover { background: #1c1e1a; }
+  .gauge.is-solo .k,
+  .gauge.is-solo .idx,
+  .gauge.is-solo .delta.flat,
+  .gauge.is-solo .gauge-value em,
+  .gauge.is-solo .tape-ends { color: #9aa194; }
+  .gauge.is-solo .delta:not(.flat) { color: var(--ink); }
+  .gauge.is-solo .tape {
+    --tick: #4a5048;
+    background-image: repeating-linear-gradient(90deg, #4a5048 0 1px, transparent 1px 10px);
+  }
+  .gauge.is-solo .tape::after { background: #4a5048; }
+  .cluster:has(.is-solo) .gauge:not(.is-solo) { opacity: 0.46; }
+
+  .host {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.15fr 1fr 1fr 0.85fr 1.4fr;
+    border-top: 1px solid var(--paper-line);
   }
-  .bus-item { min-width: 0; padding: 7px 10px 8px; }
-  .bus-item:nth-child(n + 3) { box-shadow: inset 0 1px 0 var(--line); }
-  .bus-item:nth-child(even) { box-shadow: inset 1px 0 0 var(--line); }
-  .bus-item:nth-child(4) { box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
-  .bus-item:nth-child(5) { grid-column: 1 / -1; box-shadow: inset 0 1px 0 var(--line); }
+  .bus-item {
+    min-width: 0;
+    padding: 10px 18px 12px;
+    border-right: 1px solid var(--paper-line);
+  }
+  .bus-item:last-child { border-right: 0; }
   .bus-k {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    color: var(--dim);
-    font-family: Oxanium, sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+  }
+  .bus-k span {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-muted);
   }
   .bus-k b {
-    color: var(--text);
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 16px;
     font-weight: 500;
-    letter-spacing: 0;
+    font-size: 22px;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
   }
   .bar {
-    margin-top: 5px;
+    margin-top: 7px;
     height: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    overflow: hidden;
+    background: #c5cbc0;
   }
   .bar i {
     display: block;
     height: 100%;
     width: 0;
-    background: var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
-    transition: width 0.6s ease;
+    background: var(--paper-ink);
+    transition: width 0.5s ease;
   }
-  .bar.warm i { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
-  .bar.hot i { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
-  .bar.cool i { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .bar.cool i { background: #0f7a45; }
+  .bar.warm i { background: #c45a00; }
+  .bar.hot i { background: #b42318; }
+  .cpu-foot {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .cpu-foot small { margin-top: 0; flex: 1; }
   .bus-item small, .net-row {
-    color: var(--dim);
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
+    color: var(--paper-muted);
+  }
+  .bus-item small {
+    display: block;
+    margin-top: 6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .bus-item small { display: block; margin-top: 4px; }
-  .cpu-foot { display: flex; align-items: flex-end; gap: 8px; margin-top: 4px; }
-  .cpu-foot small { margin-top: 0; flex: 1; }
-  .cores { display: flex; align-items: flex-end; gap: 3px; width: 46px; height: 14px; flex: none; }
+  .cores {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    width: 52px;
+    height: 16px;
+    flex: none;
+  }
   .cores i {
     flex: 1;
     display: block;
-    height: 4%;
-    background: linear-gradient(180deg, var(--cyan), rgba(62, 203, 255, 0.25));
-    transition: height 0.6s ease;
+    height: 8%;
+    background: var(--paper-ink);
+    transition: height 0.45s ease;
   }
   .net-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 5px;
-    color: var(--muted);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px 12px;
+    margin-top: 4px;
+    white-space: nowrap;
   }
-  .net-row b { color: var(--text); font-weight: 500; }
-  .chart-panel {
+  .net-rate { color: var(--paper-ink); font-variant-numeric: tabular-nums; }
+
+  .screen {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.95fr);
+    background: var(--bg);
+    color: var(--ink);
+    color-scheme: dark;
+    border-top: 1px solid #000;
+  }
+  .history {
+    min-width: 0;
     min-height: 0;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .toolbar {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
-    padding: 10px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--line);
+  }
+  .toolbar-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
     overflow-x: auto;
   }
-  .chips, .ranges { display: flex; gap: 6px; flex: none; }
+  .scope-label {
+    flex: none;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .seg { display: flex; flex: none; border: 1px solid var(--line-strong); }
+  .seg button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 9px;
+    color: var(--dim);
+    border-right: 1px solid var(--line-strong);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { color: var(--ink); }
+  .ranges button.on { background: var(--acid); color: #17180f; }
+  .ranges button.on:hover { color: #17180f; }
+  .chips button.on {
+    background: var(--ink);
+    color: #17180f;
+    box-shadow: inset 0 -2px 0 var(--c);
+  }
+  .chips button.on:hover { color: #17180f; }
   label {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: none;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--dim);
-    font-family: Oxanium, sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
   }
   input {
-    font-family: "IBM Plex Mono", monospace;
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 12px;
     letter-spacing: 0;
     text-transform: none;
     width: 168px;
     padding: 5px 8px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--line);
+    background: #0a0c0a;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
   }
-  .note {
-    margin-left: auto;
-    color: var(--dim);
+  #apply, .cam-fallback button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
-    white-space: nowrap;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: var(--acid);
+    color: #17180f;
+    border: 1px solid var(--acid);
   }
-  .chart-wrap { position: relative; min-height: 0; }
-  canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #apply:hover, .cam-fallback button:hover { background: #e9ff78; }
+  .note {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .chart-wrap { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; display: block; cursor: crosshair; }
   .tip {
     position: absolute;
     z-index: 4;
     pointer-events: none;
-    min-width: 168px;
+    min-width: 160px;
     padding: 8px 10px;
-    background: rgba(7, 10, 14, 0.94);
-    border: 1px solid rgba(160, 200, 230, 0.28);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    background: #171916;
+    border: 1px solid var(--line-strong);
+    font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
     line-height: 1.55;
   }
@@ -539,58 +466,163 @@
   }
   .summary button {
     display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
     min-width: 0;
-    border: 0;
-    background: transparent;
     padding: 8px 12px;
-    box-shadow: none;
+    text-align: left;
+    border-right: 1px solid var(--line);
+    font-family: "Fragment Mono", ui-monospace, monospace;
   }
-  .summary button + button { box-shadow: inset 1px 0 0 var(--line); }
-  .summary button i {
-    width: 8px;
-    height: 8px;
-    flex: none;
-    background: var(--c);
-    box-shadow: 0 0 8px var(--c);
+  .summary button:last-child { border-right: 0; }
+  .summary button:hover { background: rgba(255, 255, 255, 0.03); }
+  .sum-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
   }
-  .summary button b { letter-spacing: 0.12em; font-size: 11px; }
-  .summary button span {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 10px;
-    letter-spacing: 0;
-    text-transform: none;
+  .sum-k i { width: 8px; height: 8px; background: var(--c); flex: none; }
+  .sum-v {
     color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
-  .summary button.on span { color: var(--muted); }
-  .summary button:not(.on) { opacity: 0.42; }
-  @media (max-width: 1180px), (max-height: 820px) {
+  .summary button:not(.on) { opacity: 0.38; }
+
+  .video-panel {
+    position: relative;
+    min-height: 0;
+    background: #070807;
+    border-left: 1px solid var(--line);
+  }
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background: #070807;
+  }
+  .cam-fallback {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+    background: #070807;
+  }
+  .nosig {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .cam-fallback p {
+    margin: 0;
+    max-width: 36ch;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .osd {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px 0 12px;
+    background: rgba(8, 10, 8, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .osd-left, .osd-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .osd-name { color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  #osd-state { color: var(--ink); }
+  #osd-clock { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rec { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
+  .rec i { width: 7px; height: 7px; background: #5c615a; }
+  .rec.on { color: var(--acid); }
+  .rec.on i { background: var(--acid); animation: blink 1.2s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  .osd button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .osd button:hover { border-color: var(--ink); }
+  #cam-audio.on { background: var(--ink); color: #17180f; }
+
+  @media (max-width: 1080px), (max-height: 720px) {
     body { height: auto; overflow: auto; }
-    .app { height: auto; }
-    .stage { grid-template-columns: 1fr; }
-    .video-panel { grid-column: 1; grid-row: 1; width: 100%; height: auto; aspect-ratio: 16 / 9; align-self: start; }
-    .side { grid-column: 1; grid-row: 2; }
-    .gauges { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
-    .chart-panel { display: block; }
-    .chart-wrap { height: 380px; }
-    .bus { grid-template-columns: 1fr 1fr; }
-    .bus-item + .bus-item { box-shadow: none; }
-    .bus-item { box-shadow: inset 0 1px 0 var(--line); }
-    .bus-item:nth-child(-n + 2) { box-shadow: none; }
+    .app { height: auto; overflow: visible; }
+    .screen { grid-template-columns: 1fr; }
+    .video-panel {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    .history { display: block; }
+    .chart-wrap { height: 340px; }
+    .cluster { grid-template-columns: 1fr 1fr; }
+    .gauge { border-bottom: 1px solid var(--paper-line); }
+    .gauge:nth-child(2n) { border-right: 0; }
+    .gauge:nth-last-child(-n + 2) { border-bottom: 0; }
+    .host { grid-template-columns: 1fr 1fr; }
+    .bus-item { border-bottom: 1px solid var(--paper-line); }
+    .bus-item:nth-child(2n) { border-right: 0; }
+    .bus-item:last-child { border-bottom: 0; }
+    #bus-net { grid-column: 1 / -1; border-right: 0; }
   }
-  @media (max-width: 720px) {
-    header { grid-template-columns: 1fr; justify-items: start; row-gap: 8px; }
-    .clock { justify-self: start; text-align: left; }
-    .gauges { grid-template-columns: 1fr; min-height: 0; }
-    .gauge { min-height: 132px; }
+  @media (max-width: 900px) {
+    .now {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      padding: 10px 16px;
+    }
+    .clock { margin-left: 0; border-left: 0; padding: 0; }
+    .lamps { padding: 0; }
+  }
+  @media (max-width: 680px) {
+    .now { width: 100%; align-items: flex-start; padding: 0 18px 12px; }
+    .brand { padding-bottom: 4px; }
+    .clock { text-align: left; }
+    .clock-meta { justify-content: flex-start; }
+    .lamps { justify-content: flex-start; }
+    .cluster { grid-template-columns: 1fr; }
+    .gauge { border-right: 0; border-bottom: 1px solid var(--paper-line); }
+    .gauge:last-child { border-bottom: 0; }
+    .host { grid-template-columns: 1fr; }
+    .bus-item { border-right: 0; }
     .summary { grid-template-columns: 1fr 1fr; }
-    .summary button:nth-child(odd) { box-shadow: none; }
-    .summary button:nth-child(n + 3) { box-shadow: inset 0 1px 0 var(--line); }
-    .note { margin-left: 0; white-space: normal; }
-    .toolbar { flex-wrap: wrap; }
-    input { width: 148px; }
+    .summary button:nth-child(odd) { border-right: 1px solid var(--line); }
+    .summary button:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .toolbar-main { flex-wrap: wrap; }
+    input { width: 150px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -602,146 +634,158 @@
 </head>
 <body>
 <div class="app">
-  <header>
-    <div class="brand">
-      <div class="mark" aria-hidden="true"><span></span></div>
-      <div>
-        <p class="eyebrow">Environment · camera · host</p>
-        <h1 id="brand-title" title="pi-lab-02">STATION</h1>
-      </div>
-    </div>
-    <div class="lamps">
-      <span id="lamp-host"><i></i>HOST</span>
-      <span id="lamp-cam"><i></i>CAM</span>
-      <span id="lamp-sensor"><i></i>SENSOR</span>
-    </div>
-    <div class="clock">
-      <strong id="clock">--:--:--</strong>
-      <span id="clock-date"></span>
-      <div><span id="uptime">UP —</span><span id="skew" hidden></span></div>
-    </div>
-    <div id="banner" class="banner" hidden></div>
-  </header>
-
-  <main class="stage">
-    <section class="panel video-panel" id="video-panel">
-      <video id="video" autoplay muted playsinline></video>
-      <div class="scan" aria-hidden="true"></div>
-      <div class="vignette" aria-hidden="true"></div>
-      <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="hud-top">
-        <span>CAM-01 · WHEP</span>
-        <div class="hud-actions">
-          <span class="rec" id="rec"><i></i>REC</span>
-          <button type="button" id="cam-audio">MUTED</button>
-          <button type="button" id="cam-full">FULL</button>
-          <button type="button" id="cam-retry">RETRY</button>
+  <div class="face">
+    <header class="top">
+      <div class="brand">
+        <div>
+          <h1 id="brand-title">Station</h1>
+          <p class="subline"><span id="host-name"></span><span id="host-model"></span></p>
         </div>
       </div>
-      <div class="hud-bottom">
-        <span id="osd-clock">--:--:--</span>
-        <span id="osd-state">STANDBY</span>
+      <div class="now">
+        <div class="lamps">
+          <span id="lamp-host"><i></i>Host</span>
+          <span id="lamp-cam"><i></i>Camera</span>
+          <span id="lamp-sensor"><i></i>Sensor</span>
+        </div>
+        <div class="clock">
+          <strong id="clock">--:--:--</strong>
+          <div class="clock-meta">
+            <span id="clock-date"></span>
+            <span id="uptime">UP —</span>
+            <span id="skew" hidden></span>
+          </div>
+        </div>
       </div>
+      <div id="banner" class="banner" hidden></div>
+    </header>
+
+    <div class="cluster" id="gauges">
+      <article class="gauge" data-key="temperature_c" style="--c:#ff4d1a" tabindex="0" role="button" aria-pressed="false" title="Ambient temperature on a fixed 0–50 °C scale. Click to solo this trace.">
+        <header><span class="k"><em class="idx">01</em>Temperature</span></header>
+        <div class="gauge-value"><span id="val-temperature_c">–</span><em>°C</em><b class="delta flat" id="delta-temperature_c">—</b></div>
+        <div>
+          <div class="tape" aria-hidden="true"><i id="tape-temperature_c"></i></div>
+          <div class="tape-ends"><span>0</span><span id="sub-temperature_c">MIN –</span><span>50</span></div>
+        </div>
+      </article>
+      <article class="gauge" data-key="humidity_pct" style="--c:#4c7dff" tabindex="0" role="button" aria-pressed="false" title="Relative humidity on a fixed 0–100% scale. Click to solo this trace.">
+        <header><span class="k"><em class="idx">02</em>Humidity</span></header>
+        <div class="gauge-value"><span id="val-humidity_pct">–</span><em>%</em><b class="delta flat" id="delta-humidity_pct">—</b></div>
+        <div>
+          <div class="tape" aria-hidden="true"><i id="tape-humidity_pct"></i></div>
+          <div class="tape-ends"><span>0</span><span id="sub-humidity_pct">MIN –</span><span>100</span></div>
+        </div>
+      </article>
+      <article class="gauge" data-key="pressure_hpa" style="--c:#1fb87a" tabindex="0" role="button" aria-pressed="false" title="Barometric pressure on a fixed 950–1050 hPa scale. Click to solo this trace.">
+        <header><span class="k"><em class="idx">03</em>Pressure</span></header>
+        <div class="gauge-value"><span id="val-pressure_hpa">–</span><em>hPa</em><b class="delta flat" id="delta-pressure_hpa">—</b></div>
+        <div>
+          <div class="tape" aria-hidden="true"><i id="tape-pressure_hpa"></i></div>
+          <div class="tape-ends"><span>950</span><span id="sub-pressure_hpa">MIN –</span><span>1050</span></div>
+        </div>
+      </article>
+      <article class="gauge" data-key="gas_ohms" style="--c:#f0b429" tabindex="0" role="button" aria-pressed="false" title="Gas resistance on a fixed 0–200 kΩ scale. Not a calibrated air-quality index. Click to solo this trace.">
+        <header><span class="k"><em class="idx">04</em>Gas</span></header>
+        <div class="gauge-value"><span id="val-gas_ohms">–</span><em>kΩ</em><b class="delta flat" id="delta-gas_ohms">—</b></div>
+        <div>
+          <div class="tape" aria-hidden="true"><i id="tape-gas_ohms"></i></div>
+          <div class="tape-ends"><span>0</span><span id="sub-gas_ohms">MIN –</span><span>200</span></div>
+        </div>
+      </article>
+    </div>
+
+    <section class="host" aria-label="Host telemetry">
+      <div class="bus-item" id="bus-cpu">
+        <div class="bus-k"><span>CPU</span><b>–</b></div>
+        <div class="bar"><i></i></div>
+        <div class="cpu-foot"><div class="cores" id="cores"></div><small>–</small></div>
+      </div>
+      <div class="bus-item" id="bus-ram">
+        <div class="bus-k"><span>Memory</span><b>–</b></div>
+        <div class="bar"><i></i></div>
+        <small>–</small>
+      </div>
+      <div class="bus-item" id="bus-disk">
+        <div class="bus-k"><span>Disk</span><b>–</b></div>
+        <div class="bar"><i></i></div>
+        <small>root</small>
+      </div>
+      <div class="bus-item" id="bus-soc">
+        <div class="bus-k"><span>Thermal</span><b>–</b></div>
+        <div class="bar"><i></i></div>
+        <small>cpu</small>
+      </div>
+      <div class="bus-item" id="bus-net">
+        <div class="bus-k"><span>Link</span><b id="link-state">–</b></div>
+        <div id="net-rows"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="screen">
+    <section class="history" aria-label="Sensor history">
+      <div class="toolbar">
+        <div class="toolbar-main">
+          <div class="seg chips" id="chips">
+            <button type="button" data-all style="--c:#dff25a" class="on" aria-pressed="true">All</button>
+            <button type="button" data-metric="temperature_c" style="--c:#ff4d1a" class="on" aria-pressed="true">Temp</button>
+            <button type="button" data-metric="humidity_pct" style="--c:#4c7dff" class="on" aria-pressed="true">RH</button>
+            <button type="button" data-metric="pressure_hpa" style="--c:#1fb87a" class="on" aria-pressed="true">Pres</button>
+            <button type="button" data-metric="gas_ohms" style="--c:#f0b429" class="on" aria-pressed="true">Gas</button>
+          </div>
+          <div class="seg ranges" id="ranges">
+            <button type="button" data-hours="1">1H</button>
+            <button type="button" data-hours="6">6H</button>
+            <button type="button" data-hours="24">24H</button>
+            <button type="button" data-hours="168" class="on" aria-pressed="true">7D</button>
+            <button type="button" data-hours="720">30D</button>
+          </div>
+          <label>From <input id="from" type="datetime-local"></label>
+          <label>To <input id="to" type="datetime-local"></label>
+          <button type="button" id="apply">Apply</button>
+        </div>
+        <div class="note" id="chart-note">Loading samples…</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <div class="summary" id="summary"></div>
+    </section>
+
+    <section class="video-panel" id="video-panel" aria-label="Camera">
+      <video id="video" autoplay muted playsinline></video>
       <div class="cam-fallback" id="cam-fallback">
-        <div class="nosig">NO SIGNAL</div>
+        <div class="nosig">No signal</div>
         <p id="cam-error">Linking camera…</p>
         <button type="button" id="cam-retry-center">Reconnect</button>
       </div>
+      <div class="osd">
+        <div class="osd-left">
+          <span class="osd-name">Camera</span>
+          <span class="rec" id="rec"><i></i>Rec</span>
+          <span id="osd-state">Standby</span>
+        </div>
+        <span id="osd-clock">--:--:--</span>
+        <div class="osd-actions">
+          <button type="button" id="cam-audio">Muted</button>
+          <button type="button" id="cam-full">Full</button>
+          <button type="button" id="cam-retry">Retry</button>
+        </div>
+      </div>
     </section>
-
-    <div class="side">
-    <div class="gauges" id="gauges">
-      <article class="panel gauge" data-key="temperature_c" style="--c:#ffb14a" title="Ambient temperature on a fixed 0–50 °C scale. Click to solo this trace.">
-        <header><span><em class="idx">01</em>TEMP</span><b class="delta flat" id="delta-temperature_c">—</b></header>
-        <div class="gauge-value"><span id="val-temperature_c">–</span><em>°C</em></div>
-        <div class="tape" aria-hidden="true"><i id="tape-temperature_c"></i></div>
-        <div class="tape-ends"><span>0</span><span id="sub-temperature_c">MIN –</span><span>50</span></div>
-      </article>
-      <article class="panel gauge" data-key="humidity_pct" style="--c:#3ecbff" title="Relative humidity on a fixed 0–100% scale. Click to solo this trace.">
-        <header><span><em class="idx">02</em>HUMIDITY</span><b class="delta flat" id="delta-humidity_pct">—</b></header>
-        <div class="gauge-value"><span id="val-humidity_pct">–</span><em>%</em></div>
-        <div class="tape" aria-hidden="true"><i id="tape-humidity_pct"></i></div>
-        <div class="tape-ends"><span>0</span><span id="sub-humidity_pct">MIN –</span><span>100</span></div>
-      </article>
-      <article class="panel gauge" data-key="pressure_hpa" style="--c:#3ee0b0" title="Barometric pressure on a fixed 950–1050 hPa scale. Click to solo this trace.">
-        <header><span><em class="idx">03</em>PRESSURE</span><b class="delta flat" id="delta-pressure_hpa">—</b></header>
-        <div class="gauge-value"><span id="val-pressure_hpa">–</span><em>hPa</em></div>
-        <div class="tape" aria-hidden="true"><i id="tape-pressure_hpa"></i></div>
-        <div class="tape-ends"><span>950</span><span id="sub-pressure_hpa">MIN –</span><span>1050</span></div>
-      </article>
-      <article class="panel gauge" data-key="gas_ohms" style="--c:#c9a6ff" title="Gas resistance on a fixed 0–200 kΩ scale. Not a calibrated air-quality index. Click to solo this trace.">
-        <header><span><em class="idx">04</em>GAS</span><b class="delta flat" id="delta-gas_ohms">—</b></header>
-        <div class="gauge-value"><span id="val-gas_ohms">–</span><em>kΩ</em></div>
-        <div class="tape" aria-hidden="true"><i id="tape-gas_ohms"></i></div>
-        <div class="tape-ends"><span>0</span><span id="sub-gas_ohms">MIN –</span><span>200</span></div>
-      </article>
-    </div>
-    <section class="panel bus" aria-label="Host telemetry">
-    <div class="bus-item" id="bus-cpu">
-      <div class="bus-k"><span>CPU</span><b>–</b></div>
-      <div class="bar"><i></i></div>
-      <div class="cpu-foot"><div class="cores" id="cores"></div><small>–</small></div>
-    </div>
-    <div class="bus-item" id="bus-ram">
-      <div class="bus-k"><span>RAM</span><b>–</b></div>
-      <div class="bar"><i></i></div>
-      <small>–</small>
-    </div>
-    <div class="bus-item" id="bus-disk">
-      <div class="bus-k"><span>DISK</span><b>–</b></div>
-      <div class="bar"><i></i></div>
-      <small>root</small>
-    </div>
-    <div class="bus-item" id="bus-soc">
-      <div class="bus-k"><span>SOC</span><b>–</b></div>
-      <div class="bar"><i></i></div>
-      <small>cpu thermal</small>
-    </div>
-    <div class="bus-item" id="bus-net">
-      <div class="bus-k"><span>LINK</span><b id="link-state">–</b></div>
-      <div id="net-rows"></div>
-    </div>
-  </section>
-    </div>
-  </main>
-
-  <section class="panel chart-panel" aria-label="Sensor history">
-    <div class="toolbar">
-      <div class="chips" id="chips">
-        <button type="button" data-all style="--c:#3ecbff" class="on">ALL</button>
-        <button type="button" data-metric="temperature_c" style="--c:#ffb14a" class="on">TEMP</button>
-        <button type="button" data-metric="humidity_pct" style="--c:#3ecbff" class="on">RH</button>
-        <button type="button" data-metric="pressure_hpa" style="--c:#3ee0b0" class="on">PRES</button>
-        <button type="button" data-metric="gas_ohms" style="--c:#c9a6ff" class="on">GAS</button>
-      </div>
-      <div class="ranges" id="ranges">
-        <button type="button" data-hours="1">1H</button>
-        <button type="button" data-hours="6">6H</button>
-        <button type="button" data-hours="24">24H</button>
-        <button type="button" data-hours="168" class="on">7D</button>
-        <button type="button" data-hours="720">30D</button>
-      </div>
-      <label>FROM <input id="from" type="datetime-local"></label>
-      <label>TO <input id="to" type="datetime-local"></label>
-      <button type="button" id="apply">APPLY</button>
-      <div class="note" id="chart-note">Loading samples…</div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="chart"></canvas>
-      <div id="tip" class="tip" hidden></div>
-    </div>
-    <div class="summary" id="summary"></div>
-  </section>
+  </div>
 </div>
 <noscript>Station needs JavaScript for the camera, charts, and live metrics.</noscript>
 <script>
 const METRICS = [
-  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ffb14a", scaleMin: 0, scaleMax: 50 },
-  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#3ecbff", scaleMin: 0, scaleMax: 100 },
-  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#3ee0b0", scaleMin: 950, scaleMax: 1050 },
-  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#c9a6ff", scaleMin: 0, scaleMax: 200000 }
+  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ff4d1a", scaleMin: 0, scaleMax: 50 },
+  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#4c7dff", scaleMin: 0, scaleMax: 100 },
+  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#1fb87a", scaleMin: 950, scaleMax: 1050 },
+  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#f0b429", scaleMin: 0, scaleMax: 200000 }
 ];
-const IFACE = { wlan0: "WI-FI", eth0: "ETH", tailscale0: "TAILSCALE" };
+const IFACE = { wlan0: "Wi-Fi", eth0: "Ethernet", tailscale0: "Tailscale" };
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const enabled = new Set(METRICS.map((spec) => spec.key));
 const tweens = new Map();
@@ -996,7 +1040,9 @@ function syncSeriesUi() {
   all.classList.toggle("on", enabled.size === METRICS.length);
   all.setAttribute("aria-pressed", enabled.size === METRICS.length ? "true" : "false");
   document.querySelectorAll(".gauge").forEach((card) => {
-    card.classList.toggle("is-solo", solo && enabled.has(card.dataset.key));
+    const on = solo && enabled.has(card.dataset.key);
+    card.classList.toggle("is-solo", on);
+    card.setAttribute("aria-pressed", on ? "true" : "false");
   });
   renderNote();
 }
@@ -1007,8 +1053,9 @@ function renderSummary() {
     const min = ext ? formatValue(spec, ext.min) : "–";
     const avg = ext ? formatValue(spec, ext.avg) : "–";
     const max = ext ? formatValue(spec, ext.max) : "–";
-    return '<button type="button" data-metric="' + spec.key + '" style="--c:' + spec.color + '"><i></i><b>'
-      + spec.short + "</b><span>MIN " + min + "</span><span>AVG " + avg + "</span><span>MAX " + max + "</span></button>";
+    return '<button type="button" data-metric="' + spec.key + '" style="--c:' + spec.color + '">'
+      + '<span class="sum-k"><i></i>' + spec.short + "</span>"
+      + '<span class="sum-v">' + min + " – " + max + " · avg " + avg + "</span></button>";
   }).join("");
   syncSeriesUi();
 }
@@ -1041,9 +1088,9 @@ function drawPlot(w, h) {
   const multi = specs.length > 1;
   const pad = { l: multi ? 40 : 58, r: multi ? 64 : 16, t: 16, b: 28 };
   layout = null;
-  ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
+  ctx.font = "11px 'Fragment Mono', ui-monospace, monospace";
   if (!readings.length || !specs.length) {
-    ctx.fillStyle = "#8b9bb0";
+    ctx.fillStyle = "#a7ada3";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(readings.length ? "Select a trace" : "No samples in this window", 16, h / 2);
@@ -1065,8 +1112,8 @@ function drawPlot(w, h) {
   }
   layout = { x0, x1, y0, y1, t0, t1, xAt };
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(140, 180, 210, 0.12)";
-  ctx.fillStyle = "#8b9bb0";
+  ctx.strokeStyle = "rgba(238, 240, 234, 0.08)";
+  ctx.fillStyle = "#a7ada3";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   if (!multi) {
@@ -1092,7 +1139,7 @@ function drawPlot(w, h) {
       ctx.fillText(String(100 - i * 25), x0 - 8, y);
     }
   }
-  ctx.strokeStyle = "rgba(140, 180, 210, 0.32)";
+  ctx.strokeStyle = "rgba(238, 240, 234, 0.28)";
   ctx.beginPath();
   ctx.moveTo(x0, y0);
   ctx.lineTo(x0, y1);
@@ -1141,18 +1188,13 @@ function drawPlot(w, h) {
         fill.lineTo(seg[0].x, y1);
         fill.closePath();
         const grad = ctx.createLinearGradient(0, y0, 0, y1);
-        grad.addColorStop(0, withAlpha(spec.color, 0.38));
+        grad.addColorStop(0, withAlpha(spec.color, 0.28));
         grad.addColorStop(1, withAlpha(spec.color, 0));
         ctx.fillStyle = grad;
         ctx.fill(fill);
       }
-      ctx.shadowColor = spec.color;
-      ctx.shadowBlur = multi ? 8 : 14;
       ctx.strokeStyle = spec.color;
-      ctx.lineWidth = multi ? 2 : 2.2;
-      ctx.stroke(path);
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = multi ? 1.35 : 1.5;
+      ctx.lineWidth = multi ? 1.6 : 2;
       ctx.stroke(path);
     });
     ctx.fillStyle = spec.color;
@@ -1176,15 +1218,14 @@ function drawPlot(w, h) {
       if (y > y1 - 4) y = y1 - 4;
       prev = y;
       const width = ctx.measureText(lab.text).width;
-      ctx.fillStyle = "rgba(8, 11, 16, 0.78)";
+      ctx.fillStyle = "rgba(14, 16, 14, 0.92)";
       ctx.fillRect(x1 + 6, y - 7, width + 8, 14);
       ctx.fillStyle = lab.color;
       ctx.fillText(lab.text, x1 + 10, y);
     });
   }
 
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#8b9bb0";
+  ctx.fillStyle = "#a7ada3";
   ctx.textBaseline = "alphabetic";
   const span = Math.max(0, t1 - t0);
   ctx.textAlign = "left";
@@ -1197,7 +1238,7 @@ function drawPlot(w, h) {
   if (hover != null && readings[hover]) {
     const row = readings[hover];
     const x = xAt(new Date(row.t).getTime());
-    ctx.strokeStyle = "rgba(231, 238, 248, 0.3)";
+    ctx.strokeStyle = "rgba(238, 240, 234, 0.4)";
     ctx.setLineDash([3, 4]);
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1209,7 +1250,7 @@ function drawPlot(w, h) {
       const value = row[spec.key];
       if (value == null) return;
       const y = yOf(spec, value);
-      ctx.fillStyle = "#07090d";
+      ctx.fillStyle = "#0e100e";
       ctx.beginPath();
       ctx.arc(x, y, 4.2, 0, Math.PI * 2);
       ctx.fill();
@@ -1292,7 +1333,9 @@ async function loadRange(fromIso, toIso, animate) {
 async function loadHours(hours, animate) {
   activeHours = Number(hours);
   document.querySelectorAll("[data-hours]").forEach((btn) => {
-    btn.classList.toggle("on", Number(btn.dataset.hours) === activeHours);
+    const on = Number(btn.dataset.hours) === activeHours;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
   const end = meta && meta.last ? new Date(meta.last) : new Date();
   let start = new Date(end.getTime() - activeHours * 3600 * 1000);
@@ -1317,6 +1360,10 @@ function renderHost(host) {
   hostSnapshot = { uptime_s: host.uptime_s || 0, at: Date.now() };
   const brand = document.getElementById("brand-title");
   brand.title = [host.hostname, host.model].filter(Boolean).join(" · ");
+  const nameEl = document.getElementById("host-name");
+  if (nameEl) nameEl.textContent = host.hostname || "";
+  const modelEl = document.getElementById("host-model");
+  if (modelEl) modelEl.textContent = host.model ? " · " + host.model : "";
   const load = host.load && host.load.length ? host.load[0].toFixed(2) : "–";
   const ghz = host.cpu_mhz ? (host.cpu_mhz / 1000).toFixed(2) + " GHz · " : "";
   setBar("bus-cpu", host.cpu_pct, host.cpu_pct == null ? "–" : Math.round(host.cpu_pct) + "%", ghz + "load " + load);
@@ -1334,11 +1381,10 @@ function renderHost(host) {
   const order = ["wlan0", "eth0", "tailscale0"];
   const rows = order.filter((name) => host.net && host.net[name]).map((name) => {
     const item = host.net[name];
-    return '<div class="net-row"><span>' + (IFACE[name] || name) + "</span><span><b>↓</b> "
-      + rate(item.rx_bps) + "  <b>↑</b> " + rate(item.tx_bps) + "</span></div>";
+    return '<div class="net-row"><span>' + (IFACE[name] || name) + '</span><span class="net-rate">↓ ' + rate(item.rx_bps) + '</span><span class="net-rate">↑ ' + rate(item.tx_bps) + "</span></div>";
   });
   document.getElementById("net-rows").innerHTML = rows.join("");
-  document.getElementById("link-state").textContent = rows.length ? "UP" : "–";
+  document.getElementById("link-state").textContent = rows.length ? "Up" : "–";
   const skew = document.getElementById("skew");
   if (host.time) {
     const delta = Date.now() - new Date(host.time).getTime();
@@ -1402,7 +1448,7 @@ function tickClock() {
 function failCam(message) {
   setLamp("lamp-cam", "bad");
   document.getElementById("rec").classList.remove("on");
-  document.getElementById("osd-state").textContent = "OFFLINE";
+  document.getElementById("osd-state").textContent = "Offline";
   document.getElementById("cam-fallback").hidden = false;
   document.getElementById("cam-error").textContent = message;
 }
@@ -1415,7 +1461,7 @@ async function startVideo() {
   }
   setLamp("lamp-cam", "warn");
   document.getElementById("rec").classList.remove("on");
-  document.getElementById("osd-state").textContent = "LINKING";
+  document.getElementById("osd-state").textContent = "Linking";
   document.getElementById("cam-fallback").hidden = false;
   document.getElementById("cam-error").textContent = "Linking camera…";
   const video = document.getElementById("video");
@@ -1431,7 +1477,7 @@ async function startVideo() {
     document.getElementById("cam-fallback").hidden = true;
     setLamp("lamp-cam", "ok");
     document.getElementById("rec").classList.add("on");
-    document.getElementById("osd-state").textContent = "LIVE · H264";
+    document.getElementById("osd-state").textContent = "Live";
   };
   pc.onconnectionstatechange = () => {
     if (token !== camToken) return;
@@ -1467,6 +1513,16 @@ async function startVideo() {
   }
 }
 
+function soloGauge(key) {
+  if (enabled.size === 1 && enabled.has(key)) METRICS.forEach((spec) => enabled.add(spec.key));
+  else {
+    enabled.clear();
+    enabled.add(key);
+  }
+  syncSeriesUi();
+  paint();
+}
+
 document.getElementById("chips").addEventListener("click", (event) => {
   const btn = event.target.closest("button");
   if (!btn) return;
@@ -1486,14 +1542,14 @@ document.getElementById("summary").addEventListener("click", (event) => {
 document.getElementById("gauges").addEventListener("click", (event) => {
   const card = event.target.closest(".gauge");
   if (!card) return;
-  const key = card.dataset.key;
-  if (enabled.size === 1 && enabled.has(key)) METRICS.forEach((spec) => enabled.add(spec.key));
-  else {
-    enabled.clear();
-    enabled.add(key);
-  }
-  syncSeriesUi();
-  paint();
+  soloGauge(card.dataset.key);
+});
+document.getElementById("gauges").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const card = event.target.closest(".gauge");
+  if (!card) return;
+  event.preventDefault();
+  soloGauge(card.dataset.key);
 });
 document.getElementById("ranges").addEventListener("click", (event) => {
   const btn = event.target.closest("[data-hours]");
@@ -1507,7 +1563,10 @@ document.getElementById("apply").addEventListener("click", () => {
   const toValue = document.getElementById("to").value;
   if (!fromValue || !toValue) return;
   activeHours = null;
-  document.querySelectorAll("[data-hours]").forEach((btn) => btn.classList.remove("on"));
+  document.querySelectorAll("[data-hours]").forEach((btn) => {
+    btn.classList.remove("on");
+    btn.setAttribute("aria-pressed", "false");
+  });
   loadRange(new Date(fromValue).toISOString(), new Date(toValue).toISOString(), true).catch((err) => {
     document.getElementById("chart-note").textContent = err.message;
   });
@@ -1534,7 +1593,13 @@ chart.addEventListener("pointermove", (event) => {
   placeTip(readings[best]);
 });
 chart.addEventListener("pointerleave", clearHover);
-new ResizeObserver(() => paint()).observe(chart.parentElement);
+new ResizeObserver(() => {
+  if (!tip.hidden) {
+    tip.hidden = true;
+    hover = null;
+  }
+  paint();
+}).observe(chart.parentElement);
 
 document.getElementById("cam-full").addEventListener("click", () => {
   const panel = document.getElementById("video-panel");
@@ -1550,7 +1615,7 @@ document.getElementById("cam-audio").addEventListener("click", async () => {
     try { await video.play(); } catch (err) { video.muted = true; }
   }
   const btn = document.getElementById("cam-audio");
-  btn.textContent = video.muted ? "MUTED" : "AUDIO";
+  btn.textContent = video.muted ? "Muted" : "Audio";
   btn.classList.toggle("on", !video.muted);
 });
 
@@ -1561,6 +1626,7 @@ setInterval(pollHost, 2000);
 setInterval(pollLatest, 15000);
 setInterval(refreshView, 60000);
 startVideo();
+document.fonts.ready.then(() => { if (readings.length) paint(); });
 getJSON("/api/meta").then(async (data) => {
   meta = data;
   latest = data.latest;
