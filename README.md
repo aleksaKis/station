@@ -2,11 +2,7 @@
 
 A Raspberry Pi page for a BME680 and a camera. It shows the live picture, temperature, humidity, pressure, gas resistance, and host load.
 
-![Station on a desktop display](docs/desktop.jpg)
-
-![Station on a phone](docs/phone.jpg)
-
-The logger and the dashboard live in this repo. `logger.py` appends `data/readings.csv` once a minute. `server.py` serves the page on port 8090 and proxies the camera.
+The logger and the dashboard live in this repo. The GitHub project is private: the other Pi needs access to `aleksaKis/station` before it can clone. `logger.py` appends `data/readings.csv` once a minute. `server.py` serves the page on port 8090 and proxies the camera.
 
 ## Hardware
 
@@ -21,7 +17,7 @@ sudo apt update
 sudo apt install -y python3-venv python3-pip i2c-tools
 sudo raspi-config nonint do_i2c 0
 sudo usermod -aG i2c,video "$USER"
-git clone https://github.com/aleksaKis/station.git
+git clone git@github.com:aleksaKis/station.git
 cd station
 ./install.sh
 ```
