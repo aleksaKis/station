@@ -31,7 +31,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { height: 100%; }
+  html, body { height: 100%; max-width: 100%; }
   body {
     margin: 0;
     background: var(--bg);
@@ -50,12 +50,16 @@
   .app {
     height: 100vh;
     height: 100dvh;
+    max-width: 100%;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    overflow: auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .face {
+    min-width: 0;
     background: var(--paper);
     color: var(--paper-ink);
     color-scheme: light;
@@ -231,8 +235,8 @@
     font-size: 10px;
     color: var(--paper-dim);
   }
-  .tape-ends span:nth-child(2) { color: var(--paper-muted); }
   .tape-ends span:nth-child(2) {
+    color: var(--paper-muted);
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -349,8 +353,9 @@
   .screen {
     min-width: 0;
     min-height: 0;
+    max-width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.95fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.95fr);
     background: var(--bg);
     color: var(--ink);
     color-scheme: dark;
@@ -359,10 +364,14 @@
   .history {
     min-width: 0;
     min-height: 0;
+    max-width: 100%;
+    overflow: hidden;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .toolbar {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -371,20 +380,20 @@
   }
   .toolbar-main {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     min-width: 0;
-    overflow-x: auto;
   }
-  .scope-label {
-    flex: none;
-    font-family: "Fragment Mono", ui-monospace, monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
+  .range-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
   }
-  .seg { display: flex; flex: none; border: 1px solid var(--line-strong); }
+  .seg { display: flex; flex: none; max-width: 100%; border: 1px solid var(--line-strong); }
   .seg button {
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
@@ -398,6 +407,8 @@
   .seg button:hover { color: var(--ink); }
   .ranges button.on { background: var(--acid); color: #17180f; }
   .ranges button.on:hover { color: #17180f; }
+  .scale-seg button.on { background: var(--ink); color: #17180f; }
+  .scale-seg button.on:hover { color: #17180f; }
   .chips button.on {
     background: var(--ink);
     color: #17180f;
@@ -409,6 +420,7 @@
     align-items: center;
     gap: 6px;
     flex: none;
+    max-width: 100%;
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 10px;
     letter-spacing: 0.08em;
@@ -420,12 +432,15 @@
     font-size: 12px;
     letter-spacing: 0;
     text-transform: none;
-    width: 168px;
+    width: auto;
+    min-width: 196px;
+    max-width: 100%;
     padding: 5px 8px;
     background: #0a0c0a;
     border: 1px solid var(--line-strong);
     color: var(--ink);
   }
+  input.invalid { border-color: var(--heat); }
   #apply, .cam-fallback button {
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
@@ -437,10 +452,27 @@
     border: 1px solid var(--acid);
   }
   #apply:hover, .cam-fallback button:hover { background: #e9ff78; }
+  .btn-ghost {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+  .range-error {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: #ff784f;
+  }
   .note {
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
     color: var(--dim);
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .chart-wrap { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; display: block; cursor: crosshair; }
@@ -460,6 +492,8 @@
   .tip .row { display: flex; justify-content: space-between; gap: 16px; }
   .tip .row i { color: var(--c); font-style: normal; margin-right: 6px; }
   .summary {
+    min-width: 0;
+    max-width: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     border-top: 1px solid var(--line);
@@ -489,18 +523,36 @@
     color: var(--dim);
     font-size: 11px;
     letter-spacing: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.35;
     max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .sum-avg {
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    opacity: 0.85;
   }
   .summary button:not(.on) { opacity: 0.38; }
 
   .video-panel {
     position: relative;
+    min-width: 0;
     min-height: 0;
+    max-width: 100%;
+    overflow: hidden;
     background: #070807;
     border-left: 1px solid var(--line);
+  }
+  .video-panel.is-theater {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    border: 0 !important;
   }
   video {
     position: absolute;
@@ -511,6 +563,7 @@
     object-position: center;
     background: #070807;
   }
+  video.is-contain { object-fit: contain; }
   .cam-fallback {
     position: absolute;
     z-index: 2;
@@ -541,26 +594,30 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 40px;
+    min-height: 40px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 0 10px 0 12px;
+    gap: 6px 8px;
+    padding: 6px 10px 6px 12px;
     background: rgba(8, 10, 8, 0.9);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
     letter-spacing: 0.04em;
   }
-  .osd-left, .osd-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .osd-left, .osd-actions { display: flex; align-items: center; gap: 6px 8px; min-width: 0; flex-wrap: wrap; }
   .osd-name { color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
-  #osd-state { color: var(--ink); }
   #osd-clock { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .rec { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
-  .rec i { width: 7px; height: 7px; background: #5c615a; }
-  .rec.on { color: var(--acid); }
-  .rec.on i { background: var(--acid); animation: blink 1.2s steps(1) infinite; }
+  .live-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .live-dot i { width: 7px; height: 7px; background: #5c615a; flex: none; }
+  .live-dot.ok { color: var(--ink); }
+  .live-dot.ok i { background: #1fb87a; }
+  .live-dot.warn { color: #f0b429; }
+  .live-dot.warn i { background: #e07a00; animation: blink 1.2s steps(1) infinite; }
+  .live-dot.bad { color: #ff784f; }
+  .live-dot.bad i { background: #d92b1f; }
   @keyframes blink { 50% { opacity: 0.25; } }
   .osd button {
     font-family: "Fragment Mono", ui-monospace, monospace;
@@ -572,12 +629,12 @@
     color: var(--ink);
   }
   .osd button:hover { border-color: var(--ink); }
-  #cam-audio.on { background: var(--ink); color: #17180f; }
+  .osd button.on { background: var(--ink); color: #17180f; border-color: var(--ink); }
 
   @media (max-width: 1080px), (max-height: 720px) {
-    body { height: auto; overflow: auto; }
+    body { height: auto; overflow-y: auto; overflow-x: hidden; }
     .app { height: auto; overflow: visible; }
-    .screen { grid-template-columns: 1fr; }
+    .screen { grid-template-columns: minmax(0, 1fr); }
     .video-panel {
       height: auto;
       aspect-ratio: 16 / 9;
@@ -619,10 +676,15 @@
     .host { grid-template-columns: 1fr; }
     .bus-item { border-right: 0; }
     .summary { grid-template-columns: 1fr 1fr; }
+    .summary button { padding: 8px 10px; }
     .summary button:nth-child(odd) { border-right: 1px solid var(--line); }
     .summary button:nth-child(n + 3) { border-top: 1px solid var(--line); }
-    .toolbar-main { flex-wrap: wrap; }
-    input { width: 150px; }
+    .sum-v { white-space: normal; line-height: 1.35; }
+    .seg button { padding: 6px 7px; font-size: 10px; }
+    .range-custom { width: 100%; }
+    .range-custom label { flex: 1 1 240px; min-width: 0; }
+    .range-custom input { width: 100%; min-width: 0; flex: 1; }
+    #osd-clock { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -685,12 +747,12 @@
           <div class="tape-ends"><span>950</span><span id="sub-pressure_hpa">MIN –</span><span>1050</span></div>
         </div>
       </article>
-      <article class="gauge" data-key="gas_ohms" style="--c:#f0b429" tabindex="0" role="button" aria-pressed="false" title="Gas resistance on a fixed 0–200 kΩ scale. Not a calibrated air-quality index. Click to solo this trace.">
+      <article class="gauge" data-key="gas_ohms" style="--c:#f0b429" tabindex="0" role="button" aria-pressed="false" title="Gas resistance on a fixed 0–500 kΩ scale. Not a calibrated air-quality index. Click to solo this trace.">
         <header><span class="k"><em class="idx">04</em>Gas</span></header>
         <div class="gauge-value"><span id="val-gas_ohms">–</span><em>kΩ</em><b class="delta flat" id="delta-gas_ohms">—</b></div>
         <div>
           <div class="tape" aria-hidden="true"><i id="tape-gas_ohms"></i></div>
-          <div class="tape-ends"><span>0</span><span id="sub-gas_ohms">MIN –</span><span>200</span></div>
+          <div class="tape-ends"><span>0</span><span id="sub-gas_ohms">MIN –</span><span>500</span></div>
         </div>
       </article>
     </div>
@@ -727,24 +789,32 @@
     <section class="history" aria-label="Sensor history">
       <div class="toolbar">
         <div class="toolbar-main">
-          <div class="seg chips" id="chips">
+          <div class="seg chips" id="chips" role="group" aria-label="Traces">
             <button type="button" data-all style="--c:#dff25a" class="on" aria-pressed="true">All</button>
             <button type="button" data-metric="temperature_c" style="--c:#ff4d1a" class="on" aria-pressed="true">Temp</button>
             <button type="button" data-metric="humidity_pct" style="--c:#4c7dff" class="on" aria-pressed="true">RH</button>
             <button type="button" data-metric="pressure_hpa" style="--c:#1fb87a" class="on" aria-pressed="true">Pres</button>
             <button type="button" data-metric="gas_ohms" style="--c:#f0b429" class="on" aria-pressed="true">Gas</button>
           </div>
-          <div class="seg ranges" id="ranges">
-            <button type="button" data-hours="1">1H</button>
-            <button type="button" data-hours="6">6H</button>
-            <button type="button" data-hours="24">24H</button>
-            <button type="button" data-hours="168" class="on" aria-pressed="true">7D</button>
-            <button type="button" data-hours="720">30D</button>
+          <div class="seg ranges" id="ranges" role="group" aria-label="Time window">
+            <button type="button" data-hours="1" aria-pressed="false">1H</button>
+            <button type="button" data-hours="6" aria-pressed="false">6H</button>
+            <button type="button" data-hours="24" class="on" aria-pressed="true">24H</button>
+            <button type="button" data-hours="168" aria-pressed="false">7D</button>
+            <button type="button" data-hours="720" aria-pressed="false">30D</button>
           </div>
-          <label>From <input id="from" type="datetime-local"></label>
-          <label>To <input id="to" type="datetime-local"></label>
-          <button type="button" id="apply">Apply</button>
+          <div class="seg scale-seg" id="scale-seg" role="group" aria-label="Y-axis scale">
+            <button type="button" data-scale="fixed" class="on" aria-pressed="true" title="Plot each trace on its fixed physical scale">Fixed</button>
+            <button type="button" data-scale="auto" aria-pressed="false" title="Auto-fit each trace to the current window range">Auto</button>
+          </div>
+          <div class="range-custom">
+            <label>From <input id="from" type="datetime-local"></label>
+            <label>To <input id="to" type="datetime-local"></label>
+            <button type="button" id="apply">Apply</button>
+            <button type="button" id="export-csv" class="btn-ghost" title="Download readings for this window as CSV">CSV</button>
+          </div>
         </div>
+        <div class="range-error" id="range-error" role="alert" hidden></div>
         <div class="note" id="chart-note">Loading samples…</div>
       </div>
       <div class="chart-wrap">
@@ -764,14 +834,15 @@
       <div class="osd">
         <div class="osd-left">
           <span class="osd-name">Camera</span>
-          <span class="rec" id="rec"><i></i>Rec</span>
-          <span id="osd-state">Standby</span>
+          <span class="live-dot" id="live-dot"><i></i><span id="osd-state">Standby</span></span>
         </div>
         <span id="osd-clock">--:--:--</span>
         <div class="osd-actions">
-          <button type="button" id="cam-audio">Muted</button>
-          <button type="button" id="cam-full">Full</button>
-          <button type="button" id="cam-retry">Retry</button>
+          <button type="button" id="cam-audio" hidden aria-pressed="false" aria-label="Unmute camera audio" title="Toggle camera audio">Muted</button>
+          <button type="button" id="cam-fit" aria-pressed="false" aria-label="Toggle video framing between fill and fit" title="Toggle fill vs fit video framing">Fill</button>
+          <button type="button" id="cam-snap" aria-label="Save camera snapshot" title="Save current video frame as PNG">Snap</button>
+          <button type="button" id="cam-full" aria-pressed="false" aria-label="Toggle fullscreen camera" title="Toggle fullscreen camera">Full</button>
+          <button type="button" id="cam-retry" aria-label="Reconnect camera stream" title="Reconnect camera stream">Retry</button>
         </div>
       </div>
     </section>
@@ -780,11 +851,15 @@
 <noscript>Station needs JavaScript for the camera, charts, and live metrics.</noscript>
 <script>
 const METRICS = [
-  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ff4d1a", scaleMin: 0, scaleMax: 50 },
-  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#4c7dff", scaleMin: 0, scaleMax: 100 },
-  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#1fb87a", scaleMin: 950, scaleMax: 1050 },
-  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#f0b429", scaleMin: 0, scaleMax: 200000 }
+  { key: "temperature_c", label: "Temperature", short: "TEMP", unit: "°C", digits: 1, color: "#ff4d1a", scaleMin: 0, scaleMax: 50, minSpan: 1 },
+  { key: "humidity_pct", label: "Humidity", short: "RH", unit: "%", digits: 1, color: "#4c7dff", scaleMin: 0, scaleMax: 100, minSpan: 2 },
+  { key: "pressure_hpa", label: "Pressure", short: "PRES", unit: "hPa", digits: 1, color: "#1fb87a", scaleMin: 950, scaleMax: 1050, minSpan: 2 },
+  { key: "gas_ohms", label: "Gas", short: "GAS", unit: "kΩ", digits: 1, div: 1000, color: "#f0b429", scaleMin: 0, scaleMax: 500000, minSpan: 5000 }
 ];
+const METRIC_KEYS = new Set(METRICS.map((spec) => spec.key));
+const VALID_HOURS = new Set([1, 6, 24, 168, 720]);
+const STORAGE_KEY = "station.prefs.v2";
+const CAM_RETRY_DELAYS = [2000, 5000, 10000, 20000, 30000];
 const IFACE = { wlan0: "Wi-Fi", eth0: "Ethernet", tailscale0: "Tailscale" };
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const enabled = new Set(METRICS.map((spec) => spec.key));
@@ -800,8 +875,12 @@ let readings = [];
 let matched = 0;
 let shown = 0;
 let downsampled = false;
-let activeHours = 168;
+let isLoading = true;
+let activeHours = 24;
 let activeRange = null;
+let scaleMode = "fixed";
+let camFit = "cover";
+let camDesiredMuted = true;
 let rangeGen = 0;
 let layout = null;
 let progress = 1;
@@ -809,8 +888,102 @@ let hover = null;
 let animToken = 0;
 let hostSnapshot = null;
 let camPC = null;
+let camSessionUrl = null;
 let camToken = 0;
+let camRetryTimer = null;
+let camDisconnectTimer = null;
+let camRetryAttempt = 0;
+let camState = "standby";
 let bannerShown = false;
+
+function escHtml(text) {
+  return String(text).replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+  ));
+}
+
+function readStoredPrefs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function savePrefs() {
+  try {
+    const payload = {
+      hours: activeHours,
+      from: activeHours == null && activeRange ? activeRange.from : null,
+      to: activeHours == null && activeRange ? activeRange.to : null,
+      metrics: Array.from(enabled),
+      scale: scaleMode,
+      camFit,
+      camMuted: camDesiredMuted
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (err) { /* ignore storage errors */ }
+  syncUrl();
+}
+
+function syncUrl() {
+  try {
+    const params = new URLSearchParams();
+    if (activeHours != null) params.set("hours", String(activeHours));
+    else if (activeRange) {
+      params.set("from", activeRange.from);
+      params.set("to", activeRange.to);
+    }
+    if (enabled.size > 0 && enabled.size < METRICS.length) {
+      params.set("metrics", Array.from(enabled).join(","));
+    }
+    if (scaleMode !== "fixed") params.set("scale", scaleMode);
+    const qs = params.toString();
+    const nextUrl = window.location.pathname + (qs ? "?" + qs : "");
+    history.replaceState(null, "", nextUrl);
+  } catch (err) { /* ignore history errors */ }
+}
+
+function restoreInitialState() {
+  const stored = readStoredPrefs();
+  const params = new URLSearchParams(window.location.search);
+
+  const rawMetrics = params.get("metrics");
+  const metricList = rawMetrics
+    ? rawMetrics.split(",").filter((k) => METRIC_KEYS.has(k))
+    : (Array.isArray(stored.metrics) ? stored.metrics.filter((k) => METRIC_KEYS.has(k)) : []);
+  if (metricList.length) {
+    enabled.clear();
+    metricList.forEach((k) => enabled.add(k));
+  }
+
+  const rawScale = params.get("scale") || stored.scale;
+  if (rawScale === "auto" || rawScale === "fixed") scaleMode = rawScale;
+
+  if (stored.camFit === "contain" || stored.camFit === "cover") camFit = stored.camFit;
+  if (typeof stored.camMuted === "boolean") camDesiredMuted = stored.camMuted;
+
+  const pFrom = params.get("from");
+  const pTo = params.get("to");
+  const pHours = params.get("hours");
+  if (pFrom && pTo && !Number.isNaN(new Date(pFrom).getTime()) && !Number.isNaN(new Date(pTo).getTime()) && new Date(pFrom) < new Date(pTo)) {
+    activeHours = null;
+    activeRange = { from: new Date(pFrom).toISOString(), to: new Date(pTo).toISOString() };
+  } else if (pHours && VALID_HOURS.has(Number(pHours))) {
+    activeHours = Number(pHours);
+    activeRange = null;
+  } else if (stored.hours == null && stored.from && stored.to && new Date(stored.from) < new Date(stored.to)) {
+    activeHours = null;
+    activeRange = { from: stored.from, to: stored.to };
+  } else if (VALID_HOURS.has(Number(stored.hours))) {
+    activeHours = Number(stored.hours);
+    activeRange = null;
+  } else {
+    activeHours = 24;
+    activeRange = null;
+  }
+}
 
 function formatValue(spec, value) {
   if (value == null || Number.isNaN(Number(value))) return "–";
@@ -864,20 +1037,27 @@ function localInput(iso) {
     + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
 }
 
-function axisTime(t, span) {
+function axisTime(t, span, compact) {
   const date = new Date(t);
   if (span <= 36 * 3600 * 1000) {
-    return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
   }
-  if (span <= 10 * 86400 * 1000) {
-    return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  if (compact || span > 10 * 86400 * 1000) {
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   }
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 async function getJSON(url) {
   const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error(response.status + " on " + url);
+  if (!response.ok) {
+    let detail = response.status + " on " + url;
+    try {
+      const err = await response.json();
+      if (err && err.error) detail = err.error;
+    } catch (_) { /* keep status */ }
+    throw new Error(detail);
+  }
   return response.json();
 }
 
@@ -885,6 +1065,23 @@ function setLamp(id, state) {
   const el = document.getElementById(id);
   el.classList.remove("ok", "warn", "bad");
   if (state) el.classList.add(state);
+}
+
+function setRangeError(message) {
+  const el = document.getElementById("range-error");
+  const fromEl = document.getElementById("from");
+  const toEl = document.getElementById("to");
+  if (!message) {
+    el.hidden = true;
+    el.textContent = "";
+    fromEl.classList.remove("invalid");
+    toEl.classList.remove("invalid");
+  } else {
+    el.hidden = false;
+    el.textContent = message;
+    fromEl.classList.add("invalid");
+    toEl.classList.add("invalid");
+  }
 }
 
 function activeSpecs() {
@@ -908,6 +1105,22 @@ function extent(key) {
   return { min, max, avg: sum / n, n };
 }
 
+function scaleBounds(spec) {
+  if (scaleMode === "fixed") {
+    return { min: spec.scaleMin, max: spec.scaleMax };
+  }
+  const ext = extent(spec.key);
+  if (!ext) return { min: spec.scaleMin, max: spec.scaleMax };
+  let span = ext.max - ext.min;
+  const minSpan = spec.minSpan || 1;
+  if (span < minSpan) {
+    const mid = (ext.min + ext.max) / 2;
+    return { min: mid - minSpan / 2, max: mid + minSpan / 2 };
+  }
+  const pad = span * 0.08;
+  return { min: ext.min - pad, max: ext.max + pad };
+}
+
 function tweenText(el, value, format) {
   if (value == null || Number.isNaN(Number(value))) {
     el.textContent = "–";
@@ -917,9 +1130,13 @@ function tweenText(el, value, format) {
   const to = Number(value);
   const raw = el.dataset.n;
   if (raw != null && Number(raw) === to) return;
-  const from = raw == null || Number.isNaN(Number(raw)) ? 0 : Number(raw);
   el.dataset.n = String(to);
-  if (reduceMotion || from === to) {
+  if (raw == null || Number.isNaN(Number(raw)) || reduceMotion) {
+    el.textContent = format(to);
+    return;
+  }
+  const from = Number(raw);
+  if (from === to) {
     el.textContent = format(to);
     return;
   }
@@ -950,7 +1167,8 @@ function axisValue(spec, value) {
 }
 
 function scaleText(spec) {
-  return axisValue(spec, spec.scaleMin) + "–" + axisValue(spec, spec.scaleMax) + " " + spec.unit;
+  const b = scaleBounds(spec);
+  return axisValue(spec, b.min) + "–" + axisValue(spec, b.max) + " " + spec.unit + " (" + scaleMode + ")";
 }
 
 function renderGauges() {
@@ -984,7 +1202,7 @@ function renderGauges() {
     const ext = extent(spec.key);
     document.getElementById("sub-" + spec.key).textContent = ext
       ? "MIN " + formatValue(spec, ext.min) + "  AVG " + formatValue(spec, ext.avg) + "  MAX " + formatValue(spec, ext.max)
-      : "NO WINDOW";
+      : (isLoading ? "LOADING…" : "NO WINDOW");
   }
 }
 
@@ -1016,6 +1234,10 @@ function updateSensorLamp() {
 }
 
 function renderNote() {
+  if (isLoading && !readings.length) {
+    document.getElementById("chart-note").textContent = "Loading samples…";
+    return;
+  }
   const bits = [];
   bits.push(latest && latest.t ? "Last sample " + ageLabel(latest.t) : "No samples");
   if (matched) bits.push(downsampled ? shown + " of " + matched + " points" : matched + " points");
@@ -1025,7 +1247,9 @@ function renderNote() {
   }
   const shownSpecs = activeSpecs();
   if (shownSpecs.length === 1) bits.push("scale " + scaleText(shownSpecs[0]));
-  else if (shownSpecs.length) bits.push("each trace on its fixed scale");
+  else if (shownSpecs.length) {
+    bits.push(scaleMode === "auto" ? "each trace auto-fitted to window" : "each trace on its fixed scale");
+  }
   document.getElementById("chart-note").textContent = bits.join("  ·  ");
 }
 
@@ -1044,6 +1268,16 @@ function syncSeriesUi() {
     card.classList.toggle("is-solo", on);
     card.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  document.querySelectorAll("#scale-seg [data-scale]").forEach((btn) => {
+    const on = btn.dataset.scale === scaleMode;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.querySelectorAll("[data-hours]").forEach((btn) => {
+    const on = activeHours != null && Number(btn.dataset.hours) === activeHours;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   renderNote();
 }
 
@@ -1055,7 +1289,8 @@ function renderSummary() {
     const max = ext ? formatValue(spec, ext.max) : "–";
     return '<button type="button" data-metric="' + spec.key + '" style="--c:' + spec.color + '">'
       + '<span class="sum-k"><i></i>' + spec.short + "</span>"
-      + '<span class="sum-v">' + min + " – " + max + " · avg " + avg + "</span></button>";
+      + '<span class="sum-v">' + min + " – " + max + "</span>"
+      + '<span class="sum-avg">avg ' + avg + "</span></button>";
   }).join("");
   syncSeriesUi();
 }
@@ -1086,28 +1321,48 @@ function paint() {
 function drawPlot(w, h) {
   const specs = activeSpecs();
   const multi = specs.length > 1;
-  const pad = { l: multi ? 40 : 58, r: multi ? 64 : 16, t: 16, b: 28 };
   layout = null;
   ctx.font = "11px 'Fragment Mono', ui-monospace, monospace";
   if (!readings.length || !specs.length) {
     ctx.fillStyle = "#a7ada3";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(readings.length ? "Select a trace" : "No samples in this window", 16, h / 2);
+    const msg = isLoading ? "Loading samples…" : (readings.length ? "Select a trace" : "No samples in this window");
+    ctx.fillText(msg, 16, h / 2);
     return;
   }
+
+  const boundsByKey = new Map();
+  specs.forEach((spec) => boundsByKey.set(spec.key, scaleBounds(spec)));
+
+  let maxRightLabelW = 0;
+  for (const spec of specs) {
+    for (let i = readings.length - 1; i >= 0; i--) {
+      const v = readings[i][spec.key];
+      if (v != null) {
+        const text = formatValue(spec, v);
+        maxRightLabelW = Math.max(maxRightLabelW, ctx.measureText(text).width);
+        break;
+      }
+    }
+  }
+  const padR = Math.max(54, Math.ceil(maxRightLabelW + 20));
+  const padL = multi ? 40 : 58;
+  const pad = { l: padL, r: padR, t: 16, b: 28 };
+
   const times = readings.map((row) => new Date(row.t).getTime());
   const t0 = times[0];
   const t1 = times[times.length - 1];
   const x0 = pad.l;
-  const x1 = w - pad.r;
+  const x1 = Math.max(x0 + 20, w - pad.r);
   const y0 = pad.t;
   const y1 = h - pad.b;
   const xAt = (t) => (t1 === t0 ? (x0 + x1) / 2 : x0 + ((t - t0) / (t1 - t0)) * (x1 - x0));
   function yOf(spec, value) {
-    const span = spec.scaleMax - spec.scaleMin;
+    const b = boundsByKey.get(spec.key);
+    const span = b.max - b.min;
     if (!span) return y1;
-    const t = Math.max(0, Math.min(1, (value - spec.scaleMin) / span));
+    const t = Math.max(0, Math.min(1, (value - b.min) / span));
     return y1 - t * (y1 - y0);
   }
   layout = { x0, x1, y0, y1, t0, t1, xAt };
@@ -1118,11 +1373,10 @@ function drawPlot(w, h) {
   ctx.textBaseline = "middle";
   if (!multi) {
     const spec = specs[0];
-    const min = spec.scaleMin;
-    const max = spec.scaleMax;
+    const b = boundsByKey.get(spec.key);
     for (let i = 0; i <= 4; i++) {
-      const value = max - ((max - min) * i) / 4;
-      const y = y1 - ((value - min) / (max - min)) * (y1 - y0);
+      const value = b.max - ((b.max - b.min) * i) / 4;
+      const y = y1 - ((value - b.min) / (b.max - b.min)) * (y1 - y0);
       ctx.beginPath();
       ctx.moveTo(x0, y);
       ctx.lineTo(x1, y);
@@ -1201,12 +1455,12 @@ function drawPlot(w, h) {
     ctx.beginPath();
     ctx.arc(lastX, lastY, 2.6, 0, Math.PI * 2);
     ctx.fill();
-    if (multi && lastValue != null) {
+    if (lastValue != null) {
       labels.push({ y: lastY, text: formatValue(spec, lastValue), color: spec.color });
     }
   });
 
-  if (multi && labels.length) {
+  if (labels.length) {
     labels.sort((a, b) => a.y - b.y);
     let prev = -999;
     ctx.textAlign = "left";
@@ -1228,12 +1482,25 @@ function drawPlot(w, h) {
   ctx.fillStyle = "#a7ada3";
   ctx.textBaseline = "alphabetic";
   const span = Math.max(0, t1 - t0);
+  const compact = w < 460;
+  const leftText = axisTime(t0, span, compact);
+  const midText = axisTime(t0 + span / 2, span, compact);
+  const rightText = axisTime(t1, span, compact);
+  const leftW = ctx.measureText(leftText).width;
+  const midW = ctx.measureText(midText).width;
+  const rightW = ctx.measureText(rightText).width;
+  const midX = (x0 + x1) / 2;
+
   ctx.textAlign = "left";
-  ctx.fillText(axisTime(t0, span), x0, h - 8);
-  ctx.textAlign = "center";
-  ctx.fillText(axisTime(t0 + span / 2, span), (x0 + x1) / 2, h - 8);
-  ctx.textAlign = "right";
-  ctx.fillText(axisTime(t1, span), x1, h - 8);
+  ctx.fillText(leftText, x0, h - 8);
+  if (x0 + leftW + 14 < x1 - rightW) {
+    ctx.textAlign = "right";
+    ctx.fillText(rightText, x1, h - 8);
+    if (x0 + leftW + 14 < midX - midW / 2 && midX + midW / 2 + 14 < x1 - rightW) {
+      ctx.textAlign = "center";
+      ctx.fillText(midText, midX, h - 8);
+    }
+  }
 
   if (hover != null && readings[hover]) {
     const row = readings[hover];
@@ -1292,7 +1559,7 @@ function clearHover() {
 function placeTip(row) {
   if (!layout) return;
   const time = new Date(row.t).toLocaleString(undefined, {
-    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false
   });
   const lines = activeSpecs().map((spec) => {
     const value = row[spec.key];
@@ -1312,35 +1579,45 @@ function placeTip(row) {
 
 async function loadRange(fromIso, toIso, animate) {
   const gen = ++rangeGen;
+  setRangeError("");
   activeRange = { from: fromIso, to: toIso };
-  if (animate) document.getElementById("chart-note").textContent = "Loading samples…";
-  const data = await getJSON("/api/readings?from=" + encodeURIComponent(fromIso) + "&to=" + encodeURIComponent(toIso));
-  if (gen !== rangeGen) return;
-  readings = data.readings || [];
-  matched = data.matched || 0;
-  shown = data.shown || 0;
-  downsampled = !!data.downsampled;
-  hover = null;
-  tip.hidden = true;
-  document.getElementById("from").value = localInput(fromIso);
-  document.getElementById("to").value = localInput(toIso);
-  renderGauges();
-  renderSummary();
-  if (animate) animateChart();
-  else { progress = 1; paint(); }
+  isLoading = true;
+  if (animate) {
+    document.getElementById("chart-note").textContent = "Loading samples…";
+    if (!readings.length) paint();
+  }
+  try {
+    const data = await getJSON("/api/readings?from=" + encodeURIComponent(fromIso) + "&to=" + encodeURIComponent(toIso));
+    if (gen !== rangeGen) return;
+    isLoading = false;
+    readings = data.readings || [];
+    matched = data.matched || 0;
+    shown = data.shown || 0;
+    downsampled = !!data.downsampled;
+    hover = null;
+    tip.hidden = true;
+    document.getElementById("from").value = localInput(fromIso);
+    document.getElementById("to").value = localInput(toIso);
+    savePrefs();
+    renderGauges();
+    renderSummary();
+    if (animate) animateChart();
+    else { progress = 1; paint(); }
+  } catch (err) {
+    if (gen !== rangeGen) return;
+    isLoading = false;
+    throw err;
+  }
 }
 
 async function loadHours(hours, animate) {
   activeHours = Number(hours);
-  document.querySelectorAll("[data-hours]").forEach((btn) => {
-    const on = Number(btn.dataset.hours) === activeHours;
-    btn.classList.toggle("on", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  const end = meta && meta.last ? new Date(meta.last) : new Date();
-  let start = new Date(end.getTime() - activeHours * 3600 * 1000);
+  syncSeriesUi();
+  const endMs = meta && meta.last ? new Date(meta.last).getTime() : Date.now();
+  let start = new Date(endMs - activeHours * 3600 * 1000);
   if (meta && meta.first && start < new Date(meta.first)) start = new Date(meta.first);
-  await loadRange(start.toISOString(), end.toISOString(), animate);
+  const toIso = meta && meta.last ? meta.last : new Date(endMs + 1000).toISOString();
+  await loadRange(start.toISOString(), toIso, animate);
 }
 
 function setBar(id, pct, text, sub, mode) {
@@ -1381,7 +1658,7 @@ function renderHost(host) {
   const order = ["wlan0", "eth0", "tailscale0"];
   const rows = order.filter((name) => host.net && host.net[name]).map((name) => {
     const item = host.net[name];
-    return '<div class="net-row"><span>' + (IFACE[name] || name) + '</span><span class="net-rate">↓ ' + rate(item.rx_bps) + '</span><span class="net-rate">↑ ' + rate(item.tx_bps) + "</span></div>";
+    return '<div class="net-row"><span>' + escHtml(IFACE[name] || name) + '</span><span class="net-rate">↓ ' + rate(item.rx_bps) + '</span><span class="net-rate">↑ ' + rate(item.tx_bps) + "</span></div>";
   });
   document.getElementById("net-rows").innerHTML = rows.join("");
   document.getElementById("link-state").textContent = rows.length ? "Up" : "–";
@@ -1410,9 +1687,35 @@ async function pollLatest() {
     const data = await getJSON("/api/latest");
     latest = data.latest;
     previous = data.previous;
+    let appended = false;
+    if (latest && latest.t && activeHours != null && !isLoading) {
+      const latestMs = new Date(latest.t).getTime();
+      const lastRowMs = readings.length ? new Date(readings[readings.length - 1].t).getTime() : -Infinity;
+      if (latestMs > lastRowMs) {
+        readings.push(latest);
+        const cutoffMs = latestMs - activeHours * 3600 * 1000;
+        while (readings.length > 1 && new Date(readings[0].t).getTime() < cutoffMs) {
+          readings.shift();
+        }
+        if (meta) meta.last = latest.t;
+        if (activeRange) {
+          activeRange.to = latest.t;
+          if (readings.length) activeRange.from = readings[0].t;
+          document.getElementById("to").value = localInput(latest.t);
+        }
+        matched = Math.max(matched + 1, readings.length);
+        shown = readings.length;
+        appended = true;
+      }
+    }
     renderGauges();
+    if (appended) {
+      renderSummary();
+      paint();
+    } else {
+      renderNote();
+    }
     updateSensorLamp();
-    renderNote();
   } catch (err) {
     setLamp("lamp-sensor", "bad");
   }
@@ -1426,7 +1729,7 @@ async function refreshView() {
     if (fresh.previous) previous = fresh.previous;
     renderGauges();
     updateSensorLamp();
-    if (activeHours) await loadHours(activeHours, false);
+    if (activeHours != null) await loadHours(activeHours, false);
     else if (activeRange) await loadRange(activeRange.from, activeRange.to, false);
   } catch (err) { /* keep the last good view */ }
 }
@@ -1445,43 +1748,153 @@ function tickClock() {
   if (latest) updateSensorLamp();
 }
 
-function failCam(message) {
-  setLamp("lamp-cam", "bad");
-  document.getElementById("rec").classList.remove("on");
-  document.getElementById("osd-state").textContent = "Offline";
-  document.getElementById("cam-fallback").hidden = false;
-  document.getElementById("cam-error").textContent = message;
+function setLiveDot(state, label) {
+  const dot = document.getElementById("live-dot");
+  dot.classList.remove("ok", "warn", "bad");
+  if (state) dot.classList.add(state);
+  document.getElementById("osd-state").textContent = label;
 }
 
-async function startVideo() {
+function clearCamTimers() {
+  if (camRetryTimer) { clearTimeout(camRetryTimer); camRetryTimer = null; }
+  if (camDisconnectTimer) { clearTimeout(camDisconnectTimer); camDisconnectTimer = null; }
+}
+
+function teardownWhepSession() {
+  if (!camSessionUrl) return;
+  const url = camSessionUrl;
+  camSessionUrl = null;
+  try {
+    fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
+  } catch (_) { /* ignore */ }
+}
+
+function scheduleCamRetry(message) {
+  clearCamTimers();
+  if (document.hidden) {
+    document.getElementById("cam-error").textContent = message;
+    return;
+  }
+  const delay = CAM_RETRY_DELAYS[Math.min(camRetryAttempt, CAM_RETRY_DELAYS.length - 1)];
+  camRetryAttempt += 1;
+  const secs = Math.round(delay / 1000);
+  document.getElementById("cam-error").textContent = message + " · Retrying in " + secs + "s";
+  camRetryTimer = setTimeout(() => {
+    camRetryTimer = null;
+    if (!document.hidden) startVideo(false);
+  }, delay);
+}
+
+function failCam(message) {
+  camState = "offline";
+  setLamp("lamp-cam", "bad");
+  setLiveDot("bad", "Offline");
+  document.getElementById("cam-fallback").hidden = false;
+  scheduleCamRetry(message);
+}
+
+function syncAudioBtn() {
+  const video = document.getElementById("video");
+  const btn = document.getElementById("cam-audio");
+  const unmuted = !video.muted;
+  btn.textContent = unmuted ? "Unmuted" : "Muted";
+  btn.classList.toggle("on", unmuted);
+  btn.setAttribute("aria-pressed", unmuted ? "true" : "false");
+  btn.setAttribute("aria-label", unmuted ? "Mute camera audio" : "Unmute camera audio");
+}
+
+function syncFitBtn() {
+  const video = document.getElementById("video");
+  const btn = document.getElementById("cam-fit");
+  const isContain = camFit === "contain";
+  video.classList.toggle("is-contain", isContain);
+  btn.textContent = isContain ? "Fit" : "Fill";
+  btn.classList.toggle("on", isContain);
+  btn.setAttribute("aria-pressed", isContain ? "true" : "false");
+}
+
+function syncFullBtn() {
+  const panel = document.getElementById("video-panel");
+  const btn = document.getElementById("cam-full");
+  const active = document.fullscreenElement === panel || panel.classList.contains("is-theater");
+  btn.textContent = active ? "Exit" : "Full";
+  btn.classList.toggle("on", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+}
+
+async function startVideo(manual) {
+  if (manual) camRetryAttempt = 0;
+  clearCamTimers();
   const token = ++camToken;
+  teardownWhepSession();
   if (camPC) {
     try { camPC.close(); } catch (err) { /* already closed */ }
     camPC = null;
   }
+  camState = "linking";
   setLamp("lamp-cam", "warn");
-  document.getElementById("rec").classList.remove("on");
-  document.getElementById("osd-state").textContent = "Linking";
+  setLiveDot("warn", "Linking");
   document.getElementById("cam-fallback").hidden = false;
   document.getElementById("cam-error").textContent = "Linking camera…";
+  document.getElementById("cam-audio").hidden = true;
   const video = document.getElementById("video");
   video.srcObject = null;
+  video.muted = true;
+  syncAudioBtn();
+
   const pc = new RTCPeerConnection();
   camPC = pc;
   pc.addTransceiver("video", { direction: "recvonly" });
   pc.addTransceiver("audio", { direction: "recvonly" });
   pc.ontrack = (event) => {
     if (token !== camToken) return;
-    video.srcObject = event.streams[0];
+    clearCamTimers();
+    camRetryAttempt = 0;
+    if (event.track && event.track.kind === "audio") {
+      const revealAudio = () => {
+        if (token !== camToken) return;
+        document.getElementById("cam-audio").hidden = false;
+        if (!camDesiredMuted) {
+          video.muted = false;
+          video.play().catch(() => { video.muted = true; });
+        }
+        syncAudioBtn();
+      };
+      if (!event.track.muted) revealAudio();
+      else event.track.addEventListener("unmute", revealAudio, { once: true });
+      return;
+    }
+    if (event.streams && event.streams[0]) {
+      video.srcObject = event.streams[0];
+    }
     video.play().catch(() => {});
     document.getElementById("cam-fallback").hidden = true;
+    camState = "live";
     setLamp("lamp-cam", "ok");
-    document.getElementById("rec").classList.add("on");
-    document.getElementById("osd-state").textContent = "Live";
+    setLiveDot("ok", "Live");
   };
   pc.onconnectionstatechange = () => {
     if (token !== camToken) return;
-    if (pc.connectionState === "failed") failCam("Camera link failed");
+    if (pc.connectionState === "connected") {
+      if (camDisconnectTimer) { clearTimeout(camDisconnectTimer); camDisconnectTimer = null; }
+      camRetryAttempt = 0;
+      camState = "live";
+      setLamp("lamp-cam", "ok");
+      setLiveDot("ok", "Live");
+    } else if (pc.connectionState === "disconnected") {
+      setLamp("lamp-cam", "warn");
+      setLiveDot("warn", "Stalled");
+      if (!camDisconnectTimer) {
+        camDisconnectTimer = setTimeout(() => {
+          camDisconnectTimer = null;
+          if (token === camToken && pc.connectionState !== "connected") {
+            failCam("Camera link interrupted");
+          }
+        }, 3500);
+      }
+    } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+      failCam("Camera link failed");
+    }
   };
   try {
     const offer = await pc.createOffer();
@@ -1504,8 +1917,13 @@ async function startVideo() {
       body: pc.localDescription.sdp
     });
     if (!response.ok) throw new Error("Camera offline");
+    const loc = response.headers.get("Location");
+    if (loc && loc.startsWith("/api/whep/")) camSessionUrl = loc;
     const sdp = await response.text();
-    if (token !== camToken) return;
+    if (token !== camToken) {
+      teardownWhepSession();
+      return;
+    }
     await pc.setRemoteDescription({ type: "answer", sdp });
   } catch (error) {
     if (token !== camToken) return;
@@ -1519,6 +1937,7 @@ function soloGauge(key) {
     enabled.clear();
     enabled.add(key);
   }
+  savePrefs();
   syncSeriesUi();
   paint();
 }
@@ -1529,6 +1948,15 @@ document.getElementById("chips").addEventListener("click", (event) => {
   if (btn.hasAttribute("data-all")) METRICS.forEach((spec) => enabled.add(spec.key));
   else if (btn.dataset.metric) toggleMetric(btn.dataset.metric);
   else return;
+  savePrefs();
+  syncSeriesUi();
+  paint();
+});
+document.getElementById("scale-seg").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-scale]");
+  if (!btn) return;
+  scaleMode = btn.dataset.scale === "auto" ? "auto" : "fixed";
+  savePrefs();
   syncSeriesUi();
   paint();
 });
@@ -1536,6 +1964,7 @@ document.getElementById("summary").addEventListener("click", (event) => {
   const btn = event.target.closest("[data-metric]");
   if (!btn) return;
   toggleMetric(btn.dataset.metric);
+  savePrefs();
   syncSeriesUi();
   paint();
 });
@@ -1558,18 +1987,45 @@ document.getElementById("ranges").addEventListener("click", (event) => {
     document.getElementById("chart-note").textContent = err.message;
   });
 });
+document.getElementById("from").addEventListener("input", () => setRangeError(""));
+document.getElementById("to").addEventListener("input", () => setRangeError(""));
 document.getElementById("apply").addEventListener("click", () => {
   const fromValue = document.getElementById("from").value;
   const toValue = document.getElementById("to").value;
-  if (!fromValue || !toValue) return;
+  if (!fromValue || !toValue) {
+    setRangeError("Pick both From and To dates.");
+    return;
+  }
+  const fromDate = new Date(fromValue);
+  const toDate = new Date(toValue);
+  if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
+    setRangeError("Enter valid From and To dates.");
+    return;
+  }
+  if (fromDate >= toDate) {
+    setRangeError("From must be earlier than To.");
+    return;
+  }
+  setRangeError("");
   activeHours = null;
-  document.querySelectorAll("[data-hours]").forEach((btn) => {
-    btn.classList.remove("on");
-    btn.setAttribute("aria-pressed", "false");
+  syncSeriesUi();
+  loadRange(fromDate.toISOString(), toDate.toISOString(), true).catch((err) => {
+    setRangeError(err.message);
   });
-  loadRange(new Date(fromValue).toISOString(), new Date(toValue).toISOString(), true).catch((err) => {
-    document.getElementById("chart-note").textContent = err.message;
-  });
+});
+document.getElementById("export-csv").addEventListener("click", () => {
+  const params = new URLSearchParams();
+  if (activeRange && activeRange.from && activeRange.to) {
+    params.set("from", activeRange.from);
+    params.set("to", activeRange.to);
+  }
+  const url = "/api/readings.csv" + (params.toString() ? "?" + params.toString() : "");
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "station-readings.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 });
 chart.addEventListener("pointermove", (event) => {
   if (!layout || !readings.length) return;
@@ -1582,9 +2038,15 @@ chart.addEventListener("pointermove", (event) => {
   const t = layout.t0 + ((x - layout.x0) / Math.max(1, layout.x1 - layout.x0)) * (layout.t1 - layout.t0);
   let best = 0;
   let bestD = Infinity;
+  let bestTime = 0;
   for (let i = 0; i < readings.length; i++) {
-    const d = Math.abs(new Date(readings[i].t).getTime() - t);
-    if (d < bestD) { bestD = d; best = i; }
+    const rt = new Date(readings[i].t).getTime();
+    const d = Math.abs(rt - t);
+    if (d < bestD) { bestD = d; best = i; bestTime = rt; }
+  }
+  if (readings.length > 1 && Math.abs(layout.xAt(bestTime) - x) > 36) {
+    clearHover();
+    return;
   }
   if (hover !== best) {
     hover = best;
@@ -1601,31 +2063,103 @@ new ResizeObserver(() => {
   paint();
 }).observe(chart.parentElement);
 
-document.getElementById("cam-full").addEventListener("click", () => {
+document.getElementById("cam-full").addEventListener("click", async () => {
   const panel = document.getElementById("video-panel");
-  if (document.fullscreenElement) document.exitFullscreen();
-  else panel.requestFullscreen().catch(() => {});
+  if (document.fullscreenElement === panel || panel.classList.contains("is-theater")) {
+    panel.classList.remove("is-theater");
+    if (document.fullscreenElement === panel) {
+      try { await document.exitFullscreen(); } catch (_) { /* ignore */ }
+    }
+    syncFullBtn();
+    return;
+  }
+  let enteredNative = false;
+  if (document.fullscreenEnabled && typeof panel.requestFullscreen === "function") {
+    enteredNative = await Promise.race([
+      panel.requestFullscreen()
+        .then(() => document.fullscreenElement === panel && panel.getBoundingClientRect().width >= window.innerWidth - 4)
+        .catch(() => false),
+      new Promise((resolve) => setTimeout(() => resolve(false), 250))
+    ]);
+  }
+  if (!enteredNative) {
+    panel.classList.add("is-theater");
+  }
+  syncFullBtn();
 });
-document.getElementById("cam-retry").addEventListener("click", () => startVideo());
-document.getElementById("cam-retry-center").addEventListener("click", () => startVideo());
+document.addEventListener("fullscreenchange", syncFullBtn);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    const panel = document.getElementById("video-panel");
+    if (panel.classList.contains("is-theater")) {
+      panel.classList.remove("is-theater");
+      syncFullBtn();
+    }
+  }
+});
+document.getElementById("cam-fit").addEventListener("click", () => {
+  camFit = camFit === "cover" ? "contain" : "cover";
+  syncFitBtn();
+  savePrefs();
+});
+document.getElementById("cam-snap").addEventListener("click", () => {
+  const video = document.getElementById("video");
+  const btn = document.getElementById("cam-snap");
+  if (!video.videoWidth || !video.videoHeight) {
+    btn.textContent = "Wait";
+    setTimeout(() => { btn.textContent = "Snap"; }, 900);
+    return;
+  }
+  const snap = document.createElement("canvas");
+  snap.width = video.videoWidth;
+  snap.height = video.videoHeight;
+  snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
+  const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const link = document.createElement("a");
+  link.download = "station-cam-" + ts + ".png";
+  link.href = snap.toDataURL("image/png");
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  btn.textContent = "Saved";
+  setTimeout(() => { btn.textContent = "Snap"; }, 1000);
+});
+document.getElementById("cam-retry").addEventListener("click", () => startVideo(true));
+document.getElementById("cam-retry-center").addEventListener("click", () => startVideo(true));
 document.getElementById("cam-audio").addEventListener("click", async () => {
   const video = document.getElementById("video");
   video.muted = !video.muted;
   if (!video.muted) {
     try { await video.play(); } catch (err) { video.muted = true; }
   }
-  const btn = document.getElementById("cam-audio");
-  btn.textContent = video.muted ? "Muted" : "Audio";
-  btn.classList.toggle("on", !video.muted);
+  camDesiredMuted = video.muted;
+  syncAudioBtn();
+  savePrefs();
 });
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    pollHost();
+    pollLatest();
+    if (camState === "offline") startVideo(true);
+  }
+});
+window.addEventListener("pagehide", () => {
+  clearCamTimers();
+  teardownWhepSession();
+});
+
+restoreInitialState();
+syncFitBtn();
+syncFullBtn();
+syncSeriesUi();
 tickClock();
 setInterval(tickClock, 1000);
 pollHost();
-setInterval(pollHost, 2000);
-setInterval(pollLatest, 15000);
-setInterval(refreshView, 60000);
-startVideo();
+setInterval(() => { if (!document.hidden) pollHost(); }, 2000);
+setInterval(() => { if (!document.hidden) pollLatest(); }, 15000);
+setInterval(() => { if (!document.hidden) refreshView(); }, 60000);
+startVideo(true);
 document.fonts.ready.then(() => { if (readings.length) paint(); });
 getJSON("/api/meta").then(async (data) => {
   meta = data;
@@ -1633,13 +2167,19 @@ getJSON("/api/meta").then(async (data) => {
   previous = data.previous;
   renderGauges();
   updateSensorLamp();
-  if (meta.last) await loadHours(168, true);
-  else {
+  if (activeHours == null && activeRange) {
+    await loadRange(activeRange.from, activeRange.to, true);
+  } else if (meta.last) {
+    await loadHours(activeHours || 24, true);
+  } else {
+    isLoading = false;
     renderSummary();
     paint();
   }
 }).catch((err) => {
+  isLoading = false;
   document.getElementById("chart-note").textContent = err.message;
+  paint();
 });
 </script>
 </body>
