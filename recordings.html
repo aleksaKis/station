@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d7dbd4">
+<title>Station — Recordings</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --paper: #d7dbd4;
+    --paper-ink: #141612;
+    --paper-muted: #3c433c;
+    --paper-dim: #5a6158;
+    --paper-line: #b4bab2;
+    --paper-hover: #cdd2cb;
+    --bg: #0e100e;
+    --bg-elev: #141714;
+    --ink: #eef0ea;
+    --muted: #a7ada3;
+    --dim: #7c8378;
+    --line: #2a2e2a;
+    --line-strong: #414841;
+    --acid: #dff25a;
+    --heat: #ff4d1a;
+    --ok: #1fb87a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; max-width: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.35 "Instrument Sans", "Segoe UI", sans-serif;
+  }
+  h1, h2, p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; border-radius: 0; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  ::selection { background: #141612; color: var(--paper); }
+  .screen ::selection { background: var(--acid); color: #141612; }
+  :focus-visible { outline: 2px solid #141612; outline-offset: 2px; }
+  .screen :focus-visible { outline-color: var(--acid); }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .face {
+    min-width: 0;
+    background: var(--paper);
+    color: var(--paper-ink);
+    color-scheme: light;
+  }
+
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-width: 0;
+    padding: 12px 18px;
+  }
+  .brand { min-width: 0; }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .subline {
+    min-height: 1.2em;
+    margin-top: 3px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-tabs {
+    display: inline-flex;
+    border: 1px solid var(--paper-ink);
+  }
+  .nav-tabs a {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    color: var(--paper-muted);
+    border-right: 1px solid var(--paper-ink);
+    transition: background 0.12s linear, color 0.12s linear;
+  }
+  .nav-tabs a:last-child { border-right: 0; }
+  .nav-tabs a:hover { background: var(--paper-hover); color: var(--paper-ink); }
+  .nav-tabs a.on {
+    background: var(--paper-ink);
+    color: var(--paper);
+  }
+
+  .now { display: flex; align-items: center; min-width: 0; padding-right: 18px; }
+  .lamps { display: flex; gap: 16px; padding: 12px 0; }
+  .lamps span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+  }
+  .lamps i { width: 8px; height: 8px; background: #c5cbc2; flex: none; }
+  .lamps .ok { color: var(--paper-ink); }
+  .lamps .ok i { background: #0f7a45; }
+  .lamps .warn { color: #8a4b00; }
+  .lamps .warn i { background: #e07a00; }
+  .lamps .bad { color: #8f1d14; }
+  .lamps .bad i { background: #d92b1f; }
+
+  .clock {
+    text-align: right;
+    margin-left: 18px;
+    padding: 12px 0 12px 18px;
+    border-left: 1px solid var(--paper-line);
+  }
+  .clock strong {
+    display: block;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .clock-meta {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+  }
+
+  .banner {
+    flex: 1 0 100%;
+    padding: 9px 18px;
+    background: #9f2a16;
+    color: #fff4ee;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bus-item {
+    min-width: 0;
+    padding: 10px 18px 12px;
+    border-right: 1px solid var(--paper-line);
+  }
+  .bus-item:last-child { border-right: 0; }
+  .bus-k {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .bus-k span {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+  }
+  .bus-k b {
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    margin-top: 7px;
+    height: 4px;
+    background: #c5cbc0;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--paper-ink);
+    transition: width 0.5s ease;
+  }
+  .bar.cool i { background: #0f7a45; }
+  .bar.warm i { background: #c45a00; }
+  .bar.hot i { background: #b42318; }
+  .bus-item small {
+    display: block;
+    margin-top: 6px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .screen {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.75fr);
+    background: var(--bg);
+    color: var(--ink);
+    color-scheme: dark;
+    border-top: 1px solid #000;
+  }
+
+  .deck {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+    overflow: hidden;
+  }
+
+  .toolbar {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .seg { display: flex; flex: none; max-width: 100%; border: 1px solid var(--line-strong); }
+  .seg button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 9px;
+    color: var(--dim);
+    border-right: 1px solid var(--line-strong);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--acid); color: #17180f; }
+  .seg button.on:hover { color: #17180f; }
+
+  .clip-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  input, select {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 5px 8px;
+    background: #0a0c0a;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  input[type="datetime-local"] { min-width: 196px; }
+  .btn-acid {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: var(--acid);
+    color: #17180f;
+    border: 1px solid var(--acid);
+  }
+  .btn-acid:hover { background: #e9ff78; }
+  .btn-ghost {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+  }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+  .note {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--dim);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .note.err { color: #ff784f; }
+
+  .stage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background: #070807;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage.is-theater {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999;
+    width: 100vw !important;
+    height: 100dvh !important;
+  }
+  .video-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #070807;
+  }
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #070807;
+  }
+  video.is-cover { object-fit: cover; }
+
+  .cam-fallback {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    background: rgba(7, 8, 7, 0.92);
+  }
+  .nosig {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .cam-fallback p {
+    max-width: 44ch;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .osd {
+    flex: none;
+    min-height: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 6px 12px;
+    background: rgba(8, 10, 8, 0.96);
+    border-top: 1px solid var(--line);
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .osd-left, .osd-actions { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
+  .osd-name { color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .live-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .live-dot i { width: 7px; height: 7px; background: #5c615a; flex: none; }
+  .live-dot.ok { color: var(--ink); }
+  .live-dot.ok i { background: var(--acid); }
+  .live-dot.warn { color: #f0b429; }
+  .live-dot.warn i { background: #e07a00; animation: blink 1.1s steps(1) infinite; }
+  .live-dot.bad { color: #ff784f; }
+  .live-dot.bad i { background: #d92b1f; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  #osd-wallclock { color: var(--acid); font-variant-numeric: tabular-nums; }
+  .osd button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .osd button:hover { border-color: var(--ink); }
+  .osd button.on { background: var(--ink); color: #17180f; border-color: var(--ink); }
+
+  .timeline-box {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px 12px;
+    background: #0b0d0b;
+  }
+  .timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .timeline-title {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .timeline-wrap {
+    position: relative;
+    height: 54px;
+    border: 1px solid var(--line-strong);
+    background: #070807;
+    cursor: crosshair;
+  }
+  #timeline-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tl-tip {
+    position: absolute;
+    z-index: 5;
+    top: -30px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    white-space: nowrap;
+    padding: 3px 7px;
+    background: #171916;
+    border: 1px solid var(--line-strong);
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    color: var(--ink);
+  }
+
+  .segments-panel {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    border-left: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .segments-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .segments-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .segments-head h2 {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .day-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .day-pills button {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--dim);
+  }
+  .day-pills button:hover { color: var(--ink); border-color: var(--muted); }
+  .day-pills button.on { background: var(--ink); color: #17180f; border-color: var(--ink); }
+
+  .segments-list {
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .seg-empty {
+    padding: 28px 16px;
+    text-align: center;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .seg-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.1s linear;
+  }
+  .seg-row:hover { background: rgba(255, 255, 255, 0.035); }
+  .seg-row.active {
+    background: rgba(223, 242, 90, 0.08);
+    box-shadow: inset 3px 0 0 var(--acid);
+  }
+  .seg-main { min-width: 0; }
+  .seg-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .seg-meta {
+    margin-top: 3px;
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rec-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 5px;
+    background: rgba(255, 77, 26, 0.18);
+    border: 1px solid var(--heat);
+    color: #ff8b6b;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .rec-badge i {
+    width: 5px;
+    height: 5px;
+    background: var(--heat);
+    animation: blink 1.2s steps(1) infinite;
+  }
+  .seg-dl {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+  }
+  .seg-dl:hover { border-color: var(--acid); color: var(--acid); }
+
+  @media (max-width: 1080px), (max-height: 700px) {
+    body { height: auto; overflow-y: auto; }
+    .app { height: auto; overflow: visible; }
+    .screen { grid-template-columns: minmax(0, 1fr); }
+    .video-wrap { aspect-ratio: 16 / 9; min-height: 220px; }
+    .segments-panel {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      max-height: 460px;
+    }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .bus-item { border-bottom: 1px solid var(--paper-line); }
+    .bus-item:nth-child(2n) { border-right: 0; }
+    .bus-item:nth-last-child(-n + 2) { border-bottom: 0; }
+  }
+  @media (max-width: 720px) {
+    .now { padding: 8px 18px 12px; width: 100%; justify-content: space-between; border-top: 1px solid var(--paper-line); }
+    .clock { margin-left: 0; border-left: 0; padding: 0; }
+    .lamps { padding: 0; }
+    input[type="datetime-local"] { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="face">
+    <header class="top">
+      <div class="brand-group">
+        <div class="brand">
+          <h1 id="brand-title">Station</h1>
+          <p class="subline"><span id="host-name"></span><span id="host-model"></span></p>
+        </div>
+        <nav class="nav-tabs" aria-label="Views">
+          <a href="/">Live</a>
+          <a href="/recordings" class="on" aria-current="page">Recordings</a>
+        </nav>
+      </div>
+      <div class="now">
+        <div class="lamps">
+          <span id="lamp-rec"><i></i>Recorder</span>
+          <span id="lamp-pb"><i></i>Playback</span>
+        </div>
+        <div class="clock">
+          <strong id="clock">--:--:--</strong>
+          <div class="clock-meta">
+            <span id="clock-date"></span>
+          </div>
+        </div>
+      </div>
+      <div id="banner" class="banner" hidden></div>
+    </header>
+
+    <section class="stats" aria-label="Recording archive summary">
+      <div class="bus-item">
+        <div class="bus-k"><span>Recorded</span><b id="stat-dur">–</b></div>
+        <small id="stat-span">No footage yet</small>
+      </div>
+      <div class="bus-item">
+        <div class="bus-k"><span>Segments</span><b id="stat-count">–</b></div>
+        <small id="stat-active">Waiting for recorder…</small>
+      </div>
+      <div class="bus-item">
+        <div class="bus-k"><span>Archive</span><b id="stat-bytes">–</b></div>
+        <small id="stat-retention">Retention —</small>
+      </div>
+      <div class="bus-item">
+        <div class="bus-k"><span>Disk</span><b id="stat-disk">–</b></div>
+        <div class="bar" id="stat-disk-bar"><i></i></div>
+        <small id="stat-disk-sub">–</small>
+      </div>
+    </section>
+  </div>
+
+  <div class="screen">
+    <section class="deck" aria-label="Recording playback">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="seg" id="quick-jumps" role="group" aria-label="Quick jump">
+            <button type="button" data-mins="5">Last 5m</button>
+            <button type="button" data-mins="15">Last 15m</button>
+            <button type="button" data-mins="60">Last 1h</button>
+            <button type="button" data-mins="360">Last 6h</button>
+          </div>
+          <div class="clip-form">
+            <label>From <input id="clip-from" type="datetime-local" step="1"></label>
+            <label>Len
+              <select id="clip-dur">
+                <option value="60">1m</option>
+                <option value="300" selected>5m</option>
+                <option value="900">15m</option>
+                <option value="1800">30m</option>
+                <option value="3600">1h</option>
+              </select>
+            </label>
+            <button type="button" id="clip-play" class="btn-acid">Play</button>
+            <button type="button" id="clip-download" class="btn-ghost" disabled>Download MP4</button>
+          </div>
+        </div>
+        <div class="note" id="deck-note">Loading recording index…</div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="video-wrap">
+          <video id="player" controls playsinline preload="metadata"></video>
+          <div class="cam-fallback" id="stage-overlay">
+            <div class="nosig" id="overlay-title">Archive Ready</div>
+            <p id="overlay-msg">Select a segment on the right, click the coverage timeline, or choose a time window above.</p>
+          </div>
+        </div>
+        <div class="osd">
+          <div class="osd-left">
+            <span class="osd-name">Archive</span>
+            <span class="live-dot" id="pb-dot"><i></i><span id="pb-state">Idle</span></span>
+            <span id="osd-wallclock">--:--:--</span>
+          </div>
+          <div class="osd-actions">
+            <button type="button" data-rate="0.5">0.5×</button>
+            <button type="button" data-rate="1" class="on">1×</button>
+            <button type="button" data-rate="2">2×</button>
+            <button type="button" data-rate="4">4×</button>
+            <button type="button" id="pb-fit" aria-pressed="false" title="Toggle fit vs fill framing">Fit</button>
+            <button type="button" id="pb-snap" title="Save current video frame as PNG">Snap</button>
+            <button type="button" id="pb-full" aria-pressed="false" title="Toggle fullscreen player">Full</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="timeline-head">
+          <span class="timeline-title" id="tl-label">Coverage Timeline · Click any highlighted span to jump</span>
+          <div class="seg" id="tl-window" role="group" aria-label="Timeline window">
+            <button type="button" data-hours="1">1H</button>
+            <button type="button" data-hours="6">6H</button>
+            <button type="button" data-hours="24" class="on">24H</button>
+            <button type="button" data-hours="72">72H</button>
+          </div>
+        </div>
+        <div class="timeline-wrap" id="timeline-wrap">
+          <canvas id="timeline-canvas"></canvas>
+          <div class="tl-tip" id="tl-tip" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="segments-panel" aria-label="Recorded segments">
+      <div class="segments-head">
+        <div class="segments-head-top">
+          <h2 id="seg-heading">Segments</h2>
+          <button type="button" id="seg-refresh" class="btn-ghost">Refresh</button>
+        </div>
+        <div class="day-pills" id="day-pills"></div>
+      </div>
+      <div class="segments-list" id="segments-list">
+        <div class="seg-empty">Loading segments…</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const player = $("player");
+  const stage = $("stage");
+  const overlay = $("stage-overlay");
+  const overlayTitle = $("overlay-title");
+  const overlayMsg = $("overlay-msg");
+  const deckNote = $("deck-note");
+  const tlCanvas = $("timeline-canvas");
+  const tlWrap = $("timeline-wrap");
+  const tlTip = $("tl-tip");
+
+  const state = {
+    data: null,
+    selectedDay: "all",
+    activeSegmentName: null,
+    clipStartMs: null,
+    clipDurationS: null,
+    currentDownloadUrl: null,
+    tlHours: 24,
+    tlStartMs: 0,
+    tlEndMs: 0,
+    rate: 1,
+    autoLoaded: false,
+    loadGen: 0,
+  };
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function fmtBytes(bytes) {
+    if (bytes == null || !isFinite(bytes)) return "–";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let v = bytes, i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return (v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)) + " " + units[i];
+  }
+
+  function fmtDur(sec) {
+    if (sec == null || !isFinite(sec) || sec < 0) return "–";
+    const s = Math.round(sec);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (d > 0) return `${d}d ${h}h`;
+    if (h > 0) return `${h}h ${pad(m)}m`;
+    if (m > 0) return `${m}m ${pad(r)}s`;
+    return `${r}s`;
+  }
+
+  function fmtDateKey(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function fmtTime(ms) {
+    const d = new Date(ms);
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function fmtDateTime(ms) {
+    return `${fmtDateKey(ms)} ${fmtTime(ms)}`;
+  }
+
+  function toLocalInputValue(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function setLamp(el, level, text) {
+    el.className = level || "";
+    el.innerHTML = `<i></i>${text}`;
+  }
+
+  function setPbStatus(level, text) {
+    const dot = $("pb-dot");
+    dot.className = "live-dot" + (level ? " " + level : "");
+    $("pb-state").textContent = text;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    $("clock").textContent = fmtTime(now.getTime());
+    $("clock-date").textContent = fmtDateKey(now.getTime());
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  async function fetchHostInfo() {
+    try {
+      const res = await fetch("/api/host", { cache: "no-store" });
+      if (!res.ok) return;
+      const h = await res.json();
+      if (h.hostname) $("host-name").textContent = h.hostname;
+      if (h.model) $("host-model").textContent = h.hostname ? " · " + h.model : h.model;
+    } catch (_) {}
+  }
+
+  function findSpanContaining(ms) {
+    const spans = (state.data && state.data.spans) || [];
+    for (const s of spans) {
+      const a = Date.parse(s.start);
+      const b = Date.parse(s.end);
+      if (ms >= a && ms <= b) return { start: a, end: b, duration_s: s.duration_s };
+    }
+    return null;
+  }
+
+  function loadClip({ startMs, durationS, label, segmentName = null, fallbackFile = null }) {
+    const pbAvailable = state.data && state.data.playback_available;
+    const clampedDur = Math.max(1, Math.min(14400, Math.round(durationS)));
+    state.clipStartMs = startMs;
+    state.clipDurationS = clampedDur;
+    state.activeSegmentName = segmentName;
+
+    let srcUrl;
+    let dlUrl;
+    if (pbAvailable) {
+      const startIso = new Date(startMs).toISOString();
+      const q = new URLSearchParams({
+        start: startIso,
+        duration: String(clampedDur),
+        format: "mp4",
+      });
+      srcUrl = "/api/recordings/playback?" + q.toString();
+      dlUrl = srcUrl + "&download=1";
+    } else if (fallbackFile) {
+      srcUrl = "/api/recordings/file/" + encodeURIComponent(fallbackFile);
+      dlUrl = srcUrl + "?download=1";
+    } else {
+      deckNote.textContent = "MediaMTX playback server unavailable for custom time ranges.";
+      deckNote.className = "note err";
+      return;
+    }
+
+    state.currentDownloadUrl = dlUrl;
+    $("clip-download").disabled = false;
+    $("clip-from").value = toLocalInputValue(startMs);
+
+    overlayTitle.textContent = "Loading clip…";
+    overlayMsg.textContent = label || `${fmtDateTime(startMs)} (${fmtDur(clampedDur)})`;
+    overlay.hidden = false;
+    setPbStatus("warn", "Buffering");
+
+    deckNote.className = "note";
+    deckNote.textContent = `${label || fmtDateTime(startMs)} · ${fmtDur(clampedDur)} · ${pbAvailable ? "MediaMTX MP4" : "Direct segment"}`;
+
+    state.loadGen += 1;
+    player.dataset.loadGen = String(state.loadGen);
+    player.pause();
+    player.src = srcUrl;
+    player.playbackRate = state.rate;
+    player.load();
+    player.play().catch(() => {});
+
+    renderSegments();
+    drawTimeline();
+  }
+
+  function playSegment(seg) {
+    const startMs = Date.parse(seg.start);
+    const durS = Math.max(2, Math.min(3600, (seg.duration_s || 3600) - (seg.is_active ? 1 : 0)));
+    loadClip({
+      startMs,
+      durationS: durS,
+      label: `${fmtDateTime(startMs)}${seg.is_active ? " (Live Segment)" : ""}`,
+      segmentName: seg.name,
+      fallbackFile: seg.name,
+    });
+  }
+
+  function jumpRecent(mins) {
+    const spans = (state.data && state.data.spans) || [];
+    if (!spans.length) {
+      const segs = (state.data && state.data.segments) || [];
+      if (segs.length) playSegment(segs[0]);
+      return;
+    }
+    const latestEnd = Date.parse(spans[spans.length - 1].end);
+    const latestStart = Date.parse(spans[spans.length - 1].start);
+    const reqMs = mins * 60 * 1000;
+    const startMs = Math.max(latestStart, latestEnd - reqMs);
+    const durS = Math.max(2, (latestEnd - startMs) / 1000);
+    loadClip({
+      startMs,
+      durationS: durS,
+      label: `Last ${mins >= 60 ? (mins / 60) + "h" : mins + "m"} · ${fmtDateTime(startMs)}`,
+    });
+  }
+
+  function renderSummary() {
+    const d = state.data;
+    if (!d) return;
+    const st = d.storage || {};
+    const cfg = d.config || {};
+    const segs = d.segments || [];
+    const activeSeg = segs.find((s) => s.is_active);
+
+    setLamp($("lamp-rec"), activeSeg ? "ok" : (segs.length ? "warn" : "bad"), activeSeg ? "Recording" : (segs.length ? "Idle" : "No Files"));
+    setLamp($("lamp-pb"), d.playback_available ? "ok" : "bad", d.playback_available ? "Playback" : "Playback Off");
+
+    const banner = $("banner");
+    if (!d.playback_available && d.playback_error) {
+      banner.textContent = `MediaMTX playback server unreachable (${d.playback_error}). Direct segment playback still works.`;
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+
+    $("stat-dur").textContent = st.total_duration_s > 0 ? fmtDur(st.total_duration_s) : "0s";
+    $("stat-span").textContent = st.oldest && st.newest
+      ? `${fmtDateTime(Date.parse(st.oldest))} → ${fmtTime(Date.parse(st.newest))}`
+      : "No recordings found";
+
+    $("stat-count").textContent = String(st.segment_count ?? 0);
+    $("stat-active").textContent = activeSeg
+      ? `Active segment · ${fmtBytes(activeSeg.size_bytes)}`
+      : (segs.length ? `Latest ${fmtDateTime(Date.parse(segs[0].start))}` : "Waiting for MediaMTX…");
+
+    $("stat-bytes").textContent = fmtBytes(st.recordings_bytes || 0);
+    const retParts = [];
+    if (cfg.retention) retParts.push(`Retention ${cfg.retention}`);
+    if (cfg.segment_duration) retParts.push(`${cfg.segment_duration} segments`);
+    $("stat-retention").textContent = retParts.join(" · ") || "Rolling archive";
+
+    if (st.disk) {
+      const pct = st.disk.used_pct;
+      $("stat-disk").textContent = `${pct.toFixed(0)}%`;
+      const bar = $("stat-disk-bar");
+      bar.className = "bar " + (pct >= 85 ? "hot" : pct >= 70 ? "warm" : "cool");
+      bar.firstElementChild.style.width = `${Math.min(100, pct)}%`;
+      $("stat-disk-sub").textContent = `${fmtBytes(st.disk.free_bytes)} free of ${fmtBytes(st.disk.total_bytes)}`;
+    }
+  }
+
+  function renderDayPills() {
+    const segs = (state.data && state.data.segments) || [];
+    const days = [];
+    const seen = new Set();
+    for (const s of segs) {
+      const k = fmtDateKey(Date.parse(s.start));
+      if (!seen.has(k)) { seen.add(k); days.push(k); }
+    }
+    if (state.selectedDay !== "all" && !seen.has(state.selectedDay)) {
+      state.selectedDay = "all";
+    }
+    const container = $("day-pills");
+    container.innerHTML = "";
+    const items = [{ key: "all", label: `All (${segs.length})` }].concat(
+      days.map((k) => ({ key: k, label: k }))
+    );
+    for (const item of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = item.label;
+      if (state.selectedDay === item.key) btn.className = "on";
+      btn.addEventListener("click", () => {
+        state.selectedDay = item.key;
+        renderDayPills();
+        renderSegments();
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  function renderSegments() {
+    const segs = (state.data && state.data.segments) || [];
+    const filtered = state.selectedDay === "all"
+      ? segs
+      : segs.filter((s) => fmtDateKey(Date.parse(s.start)) === state.selectedDay);
+
+    $("seg-heading").textContent = `Segments (${filtered.length})`;
+    const list = $("segments-list");
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.innerHTML = '<div class="seg-empty">No recorded segments yet.</div>';
+      return;
+    }
+
+    for (const seg of filtered) {
+      const row = document.createElement("div");
+      row.className = "seg-row" + (state.activeSegmentName === seg.name ? " active" : "");
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const startMs = Date.parse(seg.start);
+
+      const main = document.createElement("div");
+      main.className = "seg-main";
+
+      const timeEl = document.createElement("div");
+      timeEl.className = "seg-time";
+      timeEl.textContent = fmtDateTime(startMs);
+      if (seg.is_active) {
+        const badge = document.createElement("span");
+        badge.className = "rec-badge";
+        badge.innerHTML = "<i></i>REC";
+        timeEl.appendChild(badge);
+      }
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "seg-meta";
+      metaEl.textContent = `${fmtDur(seg.duration_s)} · ${fmtBytes(seg.size_bytes)} · ${seg.name}`;
+
+      main.appendChild(timeEl);
+      main.appendChild(metaEl);
+
+      const dl = document.createElement("a");
+      dl.className = "seg-dl";
+      dl.href = `/api/recordings/file/${encodeURIComponent(seg.name)}?download=1`;
+      dl.textContent = "DL";
+      dl.title = `Download ${seg.name}`;
+      dl.addEventListener("click", (ev) => ev.stopPropagation());
+
+      row.appendChild(main);
+      row.appendChild(dl);
+      row.addEventListener("click", () => playSegment(seg));
+      row.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); playSegment(seg); }
+      });
+      list.appendChild(row);
+    }
+  }
+
+  function drawTimeline() {
+    const rect = tlWrap.getBoundingClientRect();
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(40, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (tlCanvas.width !== w * dpr || tlCanvas.height !== h * dpr) {
+      tlCanvas.width = w * dpr;
+      tlCanvas.height = h * dpr;
+    }
+    const ctx = tlCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const nowMs = Date.now();
+    const winMs = state.tlHours * 3600 * 1000;
+    state.tlEndMs = nowMs;
+    state.tlStartMs = nowMs - winMs;
+
+    const toX = (ms) => ((ms - state.tlStartMs) / winMs) * w;
+
+    const stepH = state.tlHours <= 1 ? 0.25 : state.tlHours <= 6 ? 1 : state.tlHours <= 24 ? 3 : 12;
+    const stepMs = stepH * 3600 * 1000;
+    const firstTick = Math.ceil(state.tlStartMs / stepMs) * stepMs;
+
+    ctx.font = '10px "Fragment Mono", ui-monospace, monospace';
+    ctx.textBaseline = "top";
+    for (let t = firstTick; t <= state.tlEndMs; t += stepMs) {
+      const x = Math.round(toX(t)) + 0.5;
+      ctx.strokeStyle = "#1f241f";
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const d = new Date(t);
+      const label = state.tlHours > 24
+        ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:00`
+        : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      ctx.fillStyle = "#6f776c";
+      if (x > 24 && x < w - 36) ctx.fillText(label, x + 3, 4);
+    }
+
+    const spans = (state.data && state.data.spans) || [];
+    const barY = 22;
+    const barH = h - 30;
+    for (const s of spans) {
+      const a = Date.parse(s.start);
+      const b = Date.parse(s.end);
+      if (b < state.tlStartMs || a > state.tlEndMs) continue;
+      const x1 = Math.max(0, toX(a));
+      const x2 = Math.min(w, toX(b));
+      ctx.fillStyle = "#dff25a";
+      ctx.fillRect(x1, barY, Math.max(2, x2 - x1), barH);
+    }
+
+    if (state.clipStartMs != null && state.clipDurationS != null) {
+      const c1 = toX(state.clipStartMs);
+      const c2 = toX(state.clipStartMs + state.clipDurationS * 1000);
+      if (c2 >= 0 && c1 <= w) {
+        ctx.fillStyle = "rgba(255, 77, 26, 0.25)";
+        ctx.fillRect(Math.max(0, c1), barY - 3, Math.max(2, Math.min(w, c2) - Math.max(0, c1)), barH + 6);
+      }
+      const playheadMs = state.clipStartMs + (player.currentTime || 0) * 1000;
+      const px = toX(playheadMs);
+      if (px >= 0 && px <= w) {
+        ctx.strokeStyle = "#ff4d1a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+    }
+  }
+
+  tlWrap.addEventListener("mousemove", (ev) => {
+    const rect = tlWrap.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const ms = state.tlStartMs + frac * (state.tlEndMs - state.tlStartMs);
+    const span = findSpanContaining(ms);
+    tlTip.textContent = fmtDateTime(ms) + (span ? " · recorded" : " · gap");
+    tlTip.style.left = `${Math.max(70, Math.min(rect.width - 70, ev.clientX - rect.left))}px`;
+    tlTip.hidden = false;
+  });
+  tlWrap.addEventListener("mouseleave", () => { tlTip.hidden = true; });
+  tlWrap.addEventListener("click", (ev) => {
+    const rect = tlWrap.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const ms = state.tlStartMs + frac * (state.tlEndMs - state.tlStartMs);
+    const span = findSpanContaining(ms);
+    if (!span) {
+      deckNote.className = "note err";
+      deckNote.textContent = `No recorded video at ${fmtDateTime(ms)}. Click a highlighted yellow span.`;
+      return;
+    }
+    const desiredDur = parseInt($("clip-dur").value, 10) || 300;
+    const availS = Math.max(2, (span.end - ms) / 1000);
+    const durS = Math.min(desiredDur, availS);
+    loadClip({
+      startMs: ms,
+      durationS: durS,
+      label: `Timeline jump · ${fmtDateTime(ms)}`,
+    });
+  });
+
+  $("tl-window").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-hours]");
+    if (!btn) return;
+    state.tlHours = parseInt(btn.dataset.hours, 10);
+    for (const b of $("tl-window").querySelectorAll("button")) {
+      b.classList.toggle("on", b === btn);
+    }
+    drawTimeline();
+  });
+
+  $("quick-jumps").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-mins]");
+    if (!btn) return;
+    jumpRecent(parseInt(btn.dataset.mins, 10));
+  });
+
+  $("clip-play").addEventListener("click", () => {
+    const raw = $("clip-from").value;
+    const durS = parseInt($("clip-dur").value, 10) || 300;
+    if (!raw) {
+      deckNote.className = "note err";
+      deckNote.textContent = "Choose a start date and time first.";
+      return;
+    }
+    const startMs = Date.parse(raw);
+    if (!isFinite(startMs)) {
+      deckNote.className = "note err";
+      deckNote.textContent = "Invalid start time.";
+      return;
+    }
+    loadClip({
+      startMs,
+      durationS: durS,
+      label: `Custom clip · ${fmtDateTime(startMs)}`,
+    });
+  });
+
+  $("clip-download").addEventListener("click", () => {
+    if (state.currentDownloadUrl) {
+      const a = document.createElement("a");
+      a.href = state.currentDownloadUrl;
+      a.download = "";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  });
+
+  $("seg-refresh").addEventListener("click", () => fetchRecordings(true));
+
+  player.addEventListener("loadeddata", () => {
+    overlay.hidden = true;
+    player.playbackRate = state.rate;
+    setPbStatus("ok", player.paused ? "Paused" : "Playing");
+  });
+  player.addEventListener("playing", () => {
+    overlay.hidden = true;
+    setPbStatus("ok", "Playing");
+  });
+  player.addEventListener("pause", () => {
+    if (player.src) setPbStatus("", "Paused");
+  });
+  player.addEventListener("waiting", () => {
+    if (player.src) setPbStatus("warn", "Buffering");
+  });
+  player.addEventListener("ended", () => {
+    setPbStatus("", "Ended");
+  });
+  player.addEventListener("error", () => {
+    if (player.dataset.loadGen !== String(state.loadGen) || !player.getAttribute("src")) return;
+    const err = player.error;
+    const names = {
+      1: "Aborted",
+      2: "Network error",
+      3: "Decode error",
+      4: "Source not supported or no footage for range",
+    };
+    const detail = err ? `${names[err.code] || "Error " + err.code}${err.message ? " — " + err.message : ""}` : "No footage available for the requested range.";
+    overlayTitle.textContent = "Playback Error";
+    overlayMsg.textContent = detail;
+    overlay.hidden = false;
+    setPbStatus("bad", "Error");
+  });
+  player.addEventListener("timeupdate", () => {
+    if (state.clipStartMs != null) {
+      $("osd-wallclock").textContent = fmtDateTime(state.clipStartMs + player.currentTime * 1000);
+      drawTimeline();
+    }
+  });
+
+  document.querySelectorAll(".osd button[data-rate]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.rate = parseFloat(btn.dataset.rate);
+      player.playbackRate = state.rate;
+      document.querySelectorAll(".osd button[data-rate]").forEach((b) => b.classList.toggle("on", b === btn));
+    });
+  });
+
+  $("pb-fit").addEventListener("click", () => {
+    const cover = player.classList.toggle("is-cover");
+    $("pb-fit").textContent = cover ? "Fill" : "Fit";
+    $("pb-fit").classList.toggle("on", cover);
+    $("pb-fit").setAttribute("aria-pressed", String(cover));
+  });
+
+  $("pb-snap").addEventListener("click", () => {
+    if (!player.videoWidth || !player.videoHeight) return;
+    const c = document.createElement("canvas");
+    c.width = player.videoWidth;
+    c.height = player.videoHeight;
+    c.getContext("2d").drawImage(player, 0, 0);
+    const ts = state.clipStartMs != null
+      ? fmtDateTime(state.clipStartMs + player.currentTime * 1000).replace(/[: ]/g, "-")
+      : "snapshot";
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = `station-rec-${ts}.png`;
+    a.click();
+  });
+
+  $("pb-full").addEventListener("click", () => {
+    const on = stage.classList.toggle("is-theater");
+    $("pb-full").classList.toggle("on", on);
+    $("pb-full").setAttribute("aria-pressed", String(on));
+  });
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    if (ev.key === "Escape" && stage.classList.contains("is-theater")) {
+      stage.classList.remove("is-theater");
+      $("pb-full").classList.remove("on");
+      $("pb-full").setAttribute("aria-pressed", "false");
+    } else if (ev.key === " " && player.src) {
+      ev.preventDefault();
+      if (player.paused) player.play().catch(() => {}); else player.pause();
+    } else if (ev.key === "ArrowLeft" && player.src) {
+      player.currentTime = Math.max(0, player.currentTime - 10);
+    } else if (ev.key === "ArrowRight" && player.src) {
+      player.currentTime = Math.min(player.duration || Infinity, player.currentTime + 10);
+    }
+  });
+
+  window.addEventListener("resize", drawTimeline);
+
+  async function fetchRecordings(manual = false) {
+    try {
+      const res = await fetch("/api/recordings", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.data = await res.json();
+      renderSummary();
+      renderDayPills();
+      renderSegments();
+      drawTimeline();
+
+      if (!state.autoLoaded) {
+        state.autoLoaded = true;
+        if (state.data.segments && state.data.segments.length) {
+          const latestSpan = state.data.spans && state.data.spans[state.data.spans.length - 1];
+          if (latestSpan) {
+            const endMs = Date.parse(latestSpan.end);
+            const startMs = Math.max(Date.parse(latestSpan.start), endMs - 300 * 1000);
+            $("clip-from").value = toLocalInputValue(startMs);
+            deckNote.textContent = `Archive ready · ${state.data.segments.length} segment(s) · Click a segment or timeline to play.`;
+          } else {
+            $("clip-from").value = toLocalInputValue(Date.parse(state.data.segments[0].start));
+            deckNote.textContent = `Archive ready · ${state.data.segments.length} segment(s).`;
+          }
+        } else {
+          deckNote.textContent = "No recordings available yet.";
+        }
+      } else if (manual) {
+        deckNote.className = "note";
+        deckNote.textContent = `Refreshed · ${state.data.segments.length} segment(s)`;
+      }
+    } catch (err) {
+      deckNote.className = "note err";
+      deckNote.textContent = `Failed to load recordings: ${err.message}`;
+    }
+  }
+
+  fetchHostInfo();
+  fetchRecordings();
+  setInterval(() => fetchRecordings(false), 15000);
+})();
+</script>
+</body>
+</html>

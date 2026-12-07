@@ -72,7 +72,22 @@
     justify-content: space-between;
     border-bottom: 1px solid var(--paper-line);
   }
-  .brand { display: flex; min-width: 0; padding: 12px 18px; }
+  .brand { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-width: 0; padding: 12px 18px; }
+  .nav-tabs { display: inline-flex; border: 1px solid var(--paper-ink); }
+  .nav-tabs a {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 6px 12px;
+    color: var(--paper-muted);
+    border-right: 1px solid var(--paper-ink);
+    transition: background 0.12s linear, color 0.12s linear;
+  }
+  .nav-tabs a:last-child { border-right: 0; }
+  .nav-tabs a:hover { background: var(--paper-hover); color: var(--paper-ink); }
+  .nav-tabs a.on { background: var(--paper-ink); color: var(--paper); }
   .now { display: flex; align-items: center; min-width: 0; padding-right: 18px; }
   .brand > div { min-width: 0; }
   h1 {
@@ -261,6 +276,66 @@
   }
   .gauge.is-solo .tape::after { background: #4a5048; }
   .cluster:has(.is-solo) .gauge:not(.is-solo) { opacity: 0.46; }
+
+  .sensor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    padding: 7px 18px;
+    border-top: 1px solid var(--paper-line);
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--paper-muted);
+  }
+  .sensor-meta, .sensor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-width: 0;
+  }
+  .sensor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+  }
+  .sensor-pill b { font-weight: 600; }
+  .sensor-pill i { width: 8px; height: 8px; background: #9ea59a; flex: none; }
+  .sensor-pill.ok { color: #0f5c34; }
+  .sensor-pill.ok i { background: #0f7a45; }
+  .sensor-pill.warn { color: #8a4b00; }
+  .sensor-pill.warn i { background: #e07a00; }
+  .sensor-pill.bad { color: #8f1d14; }
+  .sensor-pill.bad i { background: #d92b1f; }
+  .sensor-detail { color: var(--paper-muted); }
+  .sensor-detail strong { color: var(--paper-ink); font-weight: 500; }
+  .sensor-err { color: #8f1d14; }
+  .sensor-msg { font-size: 10.5px; color: var(--paper-muted); }
+  .sensor-msg.err { color: #8f1d14; }
+  #sensor-restart {
+    font-family: "Fragment Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid var(--paper-ink);
+    color: var(--paper-ink);
+    background: transparent;
+    transition: background 0.12s linear, color 0.12s linear;
+  }
+  #sensor-restart:hover:not(:disabled) {
+    background: var(--paper-ink);
+    color: var(--paper);
+  }
+  #sensor-restart:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
 
   .host {
     display: grid;
@@ -619,16 +694,17 @@
   .live-dot.bad { color: #ff784f; }
   .live-dot.bad i { background: #d92b1f; }
   @keyframes blink { 50% { opacity: 0.25; } }
-  .osd button {
+  .osd button, .osd a.osd-link {
     font-family: "Fragment Mono", ui-monospace, monospace;
     font-size: 11px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+    text-decoration: none;
     padding: 4px 8px;
     border: 1px solid var(--line-strong);
     color: var(--ink);
   }
-  .osd button:hover { border-color: var(--ink); }
+  .osd button:hover, .osd a.osd-link:hover { border-color: var(--ink); }
   .osd button.on { background: var(--ink); color: #17180f; border-color: var(--ink); }
 
   @media (max-width: 1080px), (max-height: 720px) {
@@ -703,6 +779,10 @@
           <h1 id="brand-title">Station</h1>
           <p class="subline"><span id="host-name"></span><span id="host-model"></span></p>
         </div>
+        <nav class="nav-tabs" aria-label="Views">
+          <a href="/" class="on" aria-current="page">Live</a>
+          <a href="/recordings">Recordings</a>
+        </nav>
       </div>
       <div class="now">
         <div class="lamps">
@@ -756,6 +836,20 @@
         </div>
       </article>
     </div>
+
+    <section class="sensor-bar" id="sensor-bar" aria-label="Sensor hardware and service status">
+      <div class="sensor-meta">
+        <span class="sensor-pill" id="sensor-pill"><i></i><b id="sensor-detect">Checking…</b></span>
+        <span class="sensor-detail" id="sensor-hw">BME680 · I2C-1</span>
+        <span class="sensor-detail" id="sensor-heater" hidden></span>
+        <span class="sensor-detail" id="sensor-svc">Service —</span>
+        <span class="sensor-err" id="sensor-err" hidden></span>
+      </div>
+      <div class="sensor-actions">
+        <span class="sensor-msg" id="sensor-msg" aria-live="polite" hidden></span>
+        <button type="button" id="sensor-restart" title="Restart the bme680-logger systemd service">Restart sensor</button>
+      </div>
+    </section>
 
     <section class="host" aria-label="Host telemetry">
       <div class="bus-item" id="bus-cpu">
@@ -842,6 +936,7 @@
           <button type="button" id="cam-fit" aria-pressed="false" aria-label="Toggle video framing between fill and fit" title="Toggle fill vs fit video framing">Fill</button>
           <button type="button" id="cam-snap" aria-label="Save camera snapshot" title="Save current video frame as PNG">Snap</button>
           <button type="button" id="cam-full" aria-pressed="false" aria-label="Toggle fullscreen camera" title="Toggle fullscreen camera">Full</button>
+          <a href="/recordings" class="osd-link" title="Open recorded camera footage">Rec</a>
           <button type="button" id="cam-retry" aria-label="Reconnect camera stream" title="Reconnect camera stream">Retry</button>
         </div>
       </div>
@@ -871,6 +966,9 @@ const tip = document.getElementById("tip");
 let meta = null;
 let latest = null;
 let previous = null;
+let sensorInfo = null;
+let sensorRestarting = false;
+let sensorMsgTimer = null;
 let readings = [];
 let matched = 0;
 let shown = 0;
@@ -1207,6 +1305,15 @@ function renderGauges() {
 }
 
 function sensorState() {
+  if (sensorInfo) {
+    const st = sensorInfo.state;
+    if (st === "service_down" || st === "not_detected" || st === "error" || sensorInfo.detected === false) {
+      return "bad";
+    }
+    if (st === "restarting" || st === "starting" || st === "warming") {
+      return "warn";
+    }
+  }
   if (!latest || !latest.t) return "bad";
   const age = Date.now() - new Date(latest.t).getTime();
   if (age > 3 * 60 * 1000) return "bad";
@@ -1214,23 +1321,127 @@ function sensorState() {
   return "ok";
 }
 
+function renderSensorStatus() {
+  const pill = document.getElementById("sensor-pill");
+  const detectEl = document.getElementById("sensor-detect");
+  const hwEl = document.getElementById("sensor-hw");
+  const heaterEl = document.getElementById("sensor-heater");
+  const svcEl = document.getElementById("sensor-svc");
+  const errEl = document.getElementById("sensor-err");
+
+  if (!sensorInfo) return;
+  const info = sensorInfo;
+  const st = info.state;
+  const svc = info.service || {};
+
+  pill.classList.remove("ok", "warn", "bad");
+  if (sensorRestarting || st === "restarting" || st === "starting") {
+    pill.classList.add("warn");
+    detectEl.textContent = sensorRestarting || st === "restarting" ? "Restarting" : "Probing";
+  } else if (st === "service_down") {
+    pill.classList.add("bad");
+    detectEl.textContent = "Service down";
+  } else if (info.detected === false || st === "not_detected") {
+    pill.classList.add("bad");
+    detectEl.textContent = "Not detected";
+  } else if (st === "error") {
+    pill.classList.add("bad");
+    detectEl.textContent = "Read error";
+  } else if (info.detected === true && st === "warming") {
+    pill.classList.add("warn");
+    detectEl.textContent = "Detected · warming";
+  } else if (info.detected === true) {
+    pill.classList.add("ok");
+    detectEl.textContent = "Detected";
+  } else {
+    detectEl.textContent = "Unknown";
+  }
+
+  const busLabel = "I2C-" + (info.i2c_bus != null ? info.i2c_bus : 1);
+  if (info.detected === true) {
+    const addr = info.i2c_addr ? " @ " + info.i2c_addr : "";
+    const chip = info.chip_id ? " · chip " + info.chip_id : "";
+    hwEl.innerHTML = "<strong>" + escHtml(info.model || "BME680") + escHtml(addr) + "</strong> (" + escHtml(busLabel + chip) + ")";
+    heaterEl.hidden = false;
+    heaterEl.textContent = info.heat_stable ? "Heater stable" : "Heater warming";
+  } else if (info.i2c_bus_present === false) {
+    hwEl.innerHTML = "<strong>" + escHtml(info.model || "BME680") + "</strong> · /dev/i2c-" + escHtml(info.i2c_bus != null ? info.i2c_bus : 1) + " missing";
+    heaterEl.hidden = true;
+  } else {
+    hwEl.innerHTML = "<strong>" + escHtml(info.model || "BME680") + "</strong> · " + escHtml(busLabel) + " (0x76/0x77)";
+    heaterEl.hidden = true;
+  }
+
+  const svcBits = [];
+  const svcName = (svc.unit || "bme680-logger.service").replace(/\.service$/, "");
+  svcBits.push(svcName + ": " + (svc.active || "unknown") + (svc.sub && svc.sub !== "unknown" ? " (" + svc.sub + ")" : ""));
+  if (svc.pid) svcBits.push("PID " + svc.pid);
+  if (svc.restarts > 0) svcBits.push("restarts " + svc.restarts);
+  svcEl.textContent = svcBits.join(" · ");
+
+  if (info.error) {
+    errEl.hidden = false;
+    errEl.textContent = info.error;
+  } else {
+    errEl.hidden = true;
+    errEl.textContent = "";
+  }
+}
+
+function setSensorMsg(text, isErr) {
+  const el = document.getElementById("sensor-msg");
+  if (sensorMsgTimer) { clearTimeout(sensorMsgTimer); sensorMsgTimer = null; }
+  if (!text) {
+    el.hidden = true;
+    el.textContent = "";
+    el.classList.remove("err");
+    return;
+  }
+  el.hidden = false;
+  el.textContent = text;
+  el.classList.toggle("err", !!isErr);
+  sensorMsgTimer = setTimeout(() => {
+    el.hidden = true;
+    el.textContent = "";
+    el.classList.remove("err");
+    sensorMsgTimer = null;
+  }, 6000);
+}
+
 function updateSensorLamp() {
   const state = sensorState();
   setLamp("lamp-sensor", state);
   const banner = document.getElementById("banner");
   const show = state === "bad";
-  if (show !== bannerShown) {
-    bannerShown = show;
-    banner.hidden = !show;
-    if (show) {
-      banner.textContent = latest && latest.t
-        ? "BME680 silent since " + new Date(latest.t).toLocaleString() + ". No new samples are being written, so the environment charts are holding the last capture."
-        : "BME680 has no samples yet.";
+  let bannerText = "";
+  if (show) {
+    if (sensorInfo && sensorInfo.state === "service_down") {
+      const svc = sensorInfo.service || {};
+      bannerText = (svc.unit || "bme680-logger.service") + " is " + (svc.active || "inactive")
+        + (svc.sub ? " (" + svc.sub + ")" : "") + ". Click Restart sensor to start logging again.";
+    } else if (sensorInfo && (sensorInfo.detected === false || sensorInfo.state === "not_detected")) {
+      bannerText = (sensorInfo.model || "BME680") + " not detected on I2C-" + (sensorInfo.i2c_bus != null ? sensorInfo.i2c_bus : 1)
+        + (sensorInfo.error ? " (" + sensorInfo.error + ")" : "")
+        + ". Check sensor wiring or click Restart sensor.";
+    } else if (sensorInfo && sensorInfo.state === "error") {
+      bannerText = (sensorInfo.model || "BME680") + " read error"
+        + (sensorInfo.error ? ": " + sensorInfo.error : "") + ".";
+    } else if (latest && latest.t) {
+      bannerText = "BME680 silent since " + new Date(latest.t).toLocaleString()
+        + ". No new samples are being written, so the environment charts are holding the last capture.";
+    } else {
+      bannerText = "BME680 has no samples yet.";
     }
   }
-  document.getElementById("lamp-sensor").title = latest && latest.t
-    ? "Last sample " + ageLabel(latest.t)
-    : "No samples";
+  if (show !== bannerShown || (show && banner.textContent !== bannerText)) {
+    bannerShown = show;
+    banner.hidden = !show;
+    if (show) banner.textContent = bannerText;
+  }
+  const tipBits = [];
+  if (sensorInfo && sensorInfo.summary) tipBits.push(sensorInfo.summary);
+  if (latest && latest.t) tipBits.push("Last sample " + ageLabel(latest.t));
+  document.getElementById("lamp-sensor").title = tipBits.length ? tipBits.join(" · ") : "No samples";
 }
 
 function renderNote() {
@@ -1687,6 +1898,10 @@ async function pollLatest() {
     const data = await getJSON("/api/latest");
     latest = data.latest;
     previous = data.previous;
+    if (data.sensor) {
+      sensorInfo = data.sensor;
+      renderSensorStatus();
+    }
     let appended = false;
     if (latest && latest.t && activeHours != null && !isLoading) {
       const latestMs = new Date(latest.t).getTime();
@@ -1727,6 +1942,10 @@ async function refreshView() {
     meta = fresh;
     if (fresh.latest) latest = fresh.latest;
     if (fresh.previous) previous = fresh.previous;
+    if (fresh.sensor) {
+      sensorInfo = fresh.sensor;
+      renderSensorStatus();
+    }
     renderGauges();
     updateSensorLamp();
     if (activeHours != null) await loadHours(activeHours, false);
@@ -2124,6 +2343,40 @@ document.getElementById("cam-snap").addEventListener("click", () => {
   btn.textContent = "Saved";
   setTimeout(() => { btn.textContent = "Snap"; }, 1000);
 });
+document.getElementById("sensor-restart").addEventListener("click", async () => {
+  if (sensorRestarting) return;
+  const btn = document.getElementById("sensor-restart");
+  sensorRestarting = true;
+  btn.disabled = true;
+  btn.textContent = "Restarting…";
+  setSensorMsg("", false);
+  renderSensorStatus();
+  try {
+    const response = await fetch("/api/sensor/restart", { method: "POST", cache: "no-store" });
+    let data = {};
+    try { data = await response.json(); } catch (_) { /* ignore */ }
+    if (data.sensor) sensorInfo = data.sensor;
+    if (!response.ok || data.ok === false) {
+      setSensorMsg(data.error || ("Restart failed (" + response.status + ")"), true);
+    } else if (sensorInfo && sensorInfo.detected === true) {
+      setSensorMsg("Restarted · " + (sensorInfo.i2c_addr ? "Detected @ " + sensorInfo.i2c_addr : "Detected"), false);
+    } else if (sensorInfo && sensorInfo.detected === false) {
+      setSensorMsg("Restarted · Sensor not detected", true);
+    } else {
+      setSensorMsg("Service restarted", false);
+    }
+  } catch (err) {
+    setSensorMsg(err.message || "Restart failed", true);
+  } finally {
+    sensorRestarting = false;
+    btn.disabled = false;
+    btn.textContent = "Restart sensor";
+    renderSensorStatus();
+    updateSensorLamp();
+    setTimeout(() => { if (!document.hidden) pollLatest(); }, 3000);
+  }
+});
+
 document.getElementById("cam-retry").addEventListener("click", () => startVideo(true));
 document.getElementById("cam-retry-center").addEventListener("click", () => startVideo(true));
 document.getElementById("cam-audio").addEventListener("click", async () => {
@@ -2165,6 +2418,10 @@ getJSON("/api/meta").then(async (data) => {
   meta = data;
   latest = data.latest;
   previous = data.previous;
+  if (data.sensor) {
+    sensorInfo = data.sensor;
+    renderSensorStatus();
+  }
   renderGauges();
   updateSensorLamp();
   if (activeHours == null && activeRange) {
